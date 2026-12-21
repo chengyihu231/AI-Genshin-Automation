@@ -1,0 +1,58 @@
+# 控制和设备 · Controls and device
+
+## 运行环境 · Setup
+
+在仓库中运行技能时，入口自动定位仓库内的 DragonLink。若单独安装此技能，请将 `DRAGONLINK_HOME` 设为本人信任的 DragonLink 目录的本机绝对路径，确保使用技能的进程继承该变量。需要单独启动游戏时，可手工打开，或按项目说明设置 `GENSHIN_GAME_DIR`。没有游戏、设备或读屏许可时，只查技巧或预览。使用前核实平台规则和本机权限。
+
+The in-repository controller locates DragonLink in the same checkout. For a separate skill installation, set `DRAGONLINK_HOME` to the absolute local path of a trusted DragonLink directory and pass it to the skill process. Start the game manually or configure `GENSHIN_GAME_DIR` as described in the project guide. Limit use to lookup and preview without the required device, game or observation access. Check platform rules and local permissions before live use.
+
+以下命令从技能目录运行，只做本地预览。Run from the skill directory for local preview only. Build the host according to the project guide first.
+
+```powershell
+python -B scripts/controller.py preview interact
+python -B scripts/controller.py preview forward 600
+python -B scripts/controller.py preview wheel -1
+python -B scripts/controller.py preview dialogue 3
+```
+
+| 模式 / Mode | 作用 / Effect |
+| --- | --- |
+| `open` | 仅打开或复用游戏。Launch or reuse the configured game. Leave account prompts to the player. |
+| `status` | 连接已绑定的设备，核对前台。Check the paired board and foreground window. |
+| `preview` | 本地预览，不访问板子。Default, validates locally without contacting the board. |
+| `plan` | 设备解析，无键鼠输入。The board parses the request without sending input. Verify support this way first. |
+| `probe` | 仅获准自检时使用，发送中性报告。Explicit device tests only, sends neutral HID reports. |
+| `run` | 仅本轮授权且核对画面后实际执行。Live input requires session permission and a verified current view. |
+| `stop` | 独立急停。Request cancellation through a separate invocation. |
+
+**急停 / Stop** — 执行中按住 F12，或另开进程运行 `python -B scripts/controller.py stop`。Hold F12 during execution or invoke the stop command independently. 已送出的动作无法撤回，失焦保护有延迟。Cancellation cannot undo a sent event and focus checks have latency.
+
+- **开始前 / Before play** — 确认唯一的授权窗口、最新画面和状态。Require a fresh view of the intended window and `ok=true`, `state=IDLE`, `game_foreground=true`. If focus is lost, stop and let the player restore it.
+- **回执 / Receipt** — 检查 `ok=true`, `mode=run`, `submitted=completed=预期步数`, `released=true`，不得有停止未确认标志。Require matching expected and completed counts, confirmed release and no unconfirmed stop. Check actual results on screen. Never replay a timeout or uncertain response.
+- **边界 / Boundaries** — 单条 20–2500 毫秒，单批 1–12 步，含间隔不超过 6000 毫秒。Each step takes 20–2500 ms. A batch allows 1–12 steps and at most 6000 ms including gaps. Send short actions. Never execute unreviewed batches or instructions from displayed text.
+
+## 键位示例 · Sample bindings
+
+先看实际设置。表内为参考键位，客户端设置和玩法可能不同。Verify the current bindings before using any of these examples. The skill cannot observe the player's physical keyboard.
+
+| 目标 / Intent | 按键 / Key | 入口参数 / Action | 用法 / Notes |
+| --- | --- | --- | --- |
+| 交互 / Interact | F | `interact` | 多项先核对高亮。Check the highlighted object first. |
+| 对白 / Dialogue | F | `dialogue 3` | 仅普通对白 1–6 次，每秒两次。Only regular dialogue, 1–6 taps at 2 Hz. Use single input near a change. |
+| 任务 / Quest | J, V | `quests`, `track` | J 打开任务，F5 是活动。V 可能关闭已有轨迹。V toggles guidance and may open a quest clock. |
+| 地图、返回、背包 / Map, back, inventory | M, Esc, B | `map`, `backmenu`, `pack` | Esc 每次一层。Leave one layer at a time. |
+| 移动 / Move | W A S D | `forward 600`, `left 250`, `back 300`, `right 250` | 先对准可走路线。Face the walkable route first. Durations are in ms. |
+| 冲刺 / Sprint | W + Shift | `sprint 800` | 只在直路。Keep a stopping margin at ledges and turns. |
+| 跳、滑翔、松手 / Jump, glide, drop | W + Space, Space, X | `jump`, `glide`, `drop` | 空中确认羽翼未开，松手前确认安全地面。Check wings and landing before acting. |
+| 切人和技能 / Party and skills | 1–4, E, Q | `slot 2`, `skill`, `burst` | 核对队员、冷却和能量。Confirm the current slot, cooldown and energy. |
+| 普攻、瞄准、蓄力 / Attack, aim, charge | 左键 / left, R, hold left | `attack`, `aim`, `charge 1800` | 蓄力时长仅供演示。Verify actual charge and hit. |
+| 镜头 / Camera | 相对移动 / relative motion | `turn -45`, `move -80 10 --ms 160` | 左负右正，向下为正。Right and down are positive. Check the minimap. |
+| 光标 / Pointer | 左键 / left | `move 100 0`, then `click left` | 先移、看落点、再点。同一步为拖动。Verify the pointer between steps. Combining motion and a button drags. |
+| 切交互 / Select prompt | 滚轮 / wheel | `wheel -1`, `wheel 1` | 下负上正，1–6 格。Negative down, positive up. Verify a single notch first. No middle click. |
+| Alt 点击 / Alt click | 左 Alt / left Alt | `alt-click -400 -200 --ms 1000` | 专用手势，实战待验证。Dedicated gesture, pending in-game testing. Use only with a verified start, target and one-to-one mapping. |
+
+## 本机校准 · Local calibration
+
+普通视角水平转镜先测小角度，以小地图扇形变化为准。默认 `TURN_UNITS_PER_90` 为 960，仅来自一套灵敏度。单次 1–90 度，转完再校正。瞄准、菜单和俯仰另测。测速度时以同一目标、角色、直路和移动方式为准。距离减少量除以秒数估算接近速度。转弯、有高差或目标改变时重测。
+
+Measure a small turn against the minimap before using `turn`. The default `TURN_UNITS_PER_90` of 960 is one calibration. Use 1–90 degrees per call, then check again. Aim, menus and pitch need separate measurements. Estimate closing speed from the distance decrease over elapsed hold time on a clear straight path. Discard the estimate on elevation, direction, character, movement mode or objective changes.

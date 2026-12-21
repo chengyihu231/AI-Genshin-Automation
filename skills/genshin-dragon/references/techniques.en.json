@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "alt-pointer",
+        "topic": "Controls",
+        "title": "Alt and pointer click",
+        "when": "The player asks to test a game icon with a known starting cursor position and a one-to-one offset.",
+        "steps": [
+          "Preview the relative offset and check support with plan. In one alt-click step the board holds left Alt, moves, settles and waits for the host to confirm arrival before clicking."
+        ],
+        "verify": "Verify that the intended panel opened, no drag occurred and the button and Alt were released.",
+        "stop": "Stop on focus loss, cursor reset, drift, an unknown mapping or an incomplete receipt. Esc is an alternative for the Paimon menu.",
+        "status": "unverified",
+        "evidence": "The Esc route worked. In-game Alt-click still needs testing."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "battle-loot",
+        "topic": "Exploration",
+        "title": "Collect requested drops without starting a conversation",
+        "when": "Combat has ended and the player asked for drops.",
+        "steps": [
+          "Leave aim mode. Approach the glint along a safe route and read the F label.",
+          "Press F only on the requested item and check the next prompt before picking up more."
+        ],
+        "verify": "Look for an item notification and a matching disappearing glint.",
+        "stop": "Avoid nearby NPCs and chests. Do not estimate rewards without a visible quantity.",
+        "status": "tested",
+        "evidence": "Scrolls, masks and arrowheads were picked up on a beach near an NPC."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "blue-quest",
+        "topic": "Exploration",
+        "title": "Distinguish a blue quest from a follow-up challenge",
+        "when": "The player chose a blue marker.",
+        "steps": [
+          "Check the quest name, elevation and route. Approach and press F once on the correct target."
+        ],
+        "verify": "Check completion or a green check mark after the dialogue.",
+        "stop": "Stop at the agreed endpoint. A tutorial can belong to a separate challenge.",
+        "status": "tested",
+        "evidence": "A Fontaine quest ended before a spot-the-difference tutorial appeared."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "camera-yaw",
+        "topic": "Navigation",
+        "title": "Calibrate horizontal camera turns",
+        "when": "The camera is in free third-person view.",
+        "steps": [
+          "Measure rotation against the minimap. A sample left turn took 960 relative mouse units for 90 degrees. Use negative values for left and positive for right.",
+          "Scale by the desired angle. Limit each adjustment to 90 degrees. Check and fine-tune before moving."
+        ],
+        "verify": "The minimap cone and actual walkable path line up.",
+        "stop": "Recalibrate after sensitivity changes. Do not reuse this scale for pitch, aiming, menus or a fixed camera.",
+        "status": "tested",
+        "evidence": "A left turn of 935 units followed by 25 more came close to west from north. Other angles are estimates."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "climb-release",
+        "topic": "Exploration",
+        "title": "Get off a low pillar",
+        "when": "The character started climbing and safe ground is visible just below.",
+        "steps": [
+          "Stop advancing. Briefly use S to descend. Once grounded, sidestep around the pillar using A or D and realign."
+        ],
+        "verify": "The climbing prompt disappears and both feet are on the ground.",
+        "stop": "Do not drop from height. If still climbing inspect stamina, direction and the landing.",
+        "status": "tested",
+        "evidence": "Backing down and sidestepping worked near an inn. X was not tested there."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "clue-association",
+        "topic": "Story",
+        "title": "Interpret clues, associate two terms and submit a conclusion",
+        "when": "A deduction screen shows clue bubbles and action buttons.",
+        "steps": [
+          "Read the question and selection outline. Move to the chosen term, check the pointer, then click. Interpret and advance the text one page at a time.",
+          "When association is available, start it, select a second related term and trigger the association. Wait for the layout to settle and interpret the new clue.",
+          "Check that the selected conclusion answers the question and submit once. Check the new screen before resuming dialogue."
+        ],
+        "verify": "A new question appears or the dialogue addresses the conclusion. A highlight alone shows selection.",
+        "stop": "Stop if text is incomplete, the layout is changing, the pointer misses or evidence is insufficient. Do not reuse an old position.",
+        "status": "tested",
+        "evidence": "Associating two names in an inn investigation unlocked a culprit clue. Interpreting and submitting it resumed the dialogue."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "cold-risk",
+        "topic": "Exploration",
+        "title": "Prioritize survival in Sheer Cold",
+        "when": "The cold meter is almost full or health is falling.",
+        "steps": [
+          "Stop chasing the objective. Inspect health and look for a reachable source of warmth. Reassess healing and the route after moving to safety."
+        ],
+        "verify": "Wait until the cold meter drops and health stabilizes.",
+        "stop": "If no safe spot is visible, stop and ask. Do not consume items or repeatedly revive without permission.",
+        "status": "unverified",
+        "evidence": "Sheer Cold caused a knockout. A repeatable warming route has not been verified."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "combat-range",
+        "topic": "Combat",
+        "title": "Close the distance before committing skills",
+        "when": "A confirmed enemy is visible and the character needs to move closer.",
+        "steps": [
+          "Check the party and range. Approach and tap left click for a normal attack. Check the hit and cooldown before E.",
+          "Reserve Q until the target is in range and stable. Back off and heal if health drops quickly."
+        ],
+        "verify": "Look for a hit effect, damage, an enemy health change or a new phase.",
+        "stop": "If the enemy disappears, health does not move or a mechanic prompt appears, reassess before using bursts. Release inputs for cutscenes.",
+        "status": "taught",
+        "evidence": "E hit a nearby Hydro Slime. The general switch and burst timing was taught and does not establish a boss strategy."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "dialogue-advance",
+        "topic": "Story",
+        "title": "Advance regular dialogue and wait through cutscenes",
+        "when": "A speaker and continue prompt appear without reply options.",
+        "steps": [
+          "Release movement on arrival. Check for choices on the right. When ordinary dialogue is waiting, press F once and verify a change.",
+          "After confirmation, use short batches at up to two presses per second. Return to single presses near a transition. Check the screen after every completed batch."
+        ],
+        "verify": "Text, speaker or scene changes. A hardware receipt only confirms input.",
+        "stop": "Stop pressing F when the party list and minimap return. Check focus, prompts and obstructions if the same line persists. Stop on incomplete receipts.",
+        "status": "tested",
+        "evidence": "Short batches advanced dialogue. The first reply still needed a separate decision."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "dialogue-choice",
+        "topic": "Story",
+        "title": "Confirm an ordinary reply",
+        "when": "The player has delegated routine replies and the highlighted answer only affects wording.",
+        "steps": [
+          "Read the reply box even during autoplay. Exclude puzzles, environmental interactions, purchases and consequential branches.",
+          "Press F once. Check the next frame and wait through highlights or fades. Treat each new reply separately."
+        ],
+        "verify": "The choices change or the game returns to dialogue, a cutscene or free movement.",
+        "stop": "Use evidence for puzzles. Ask before an irreversible change, spending or unclear choice.",
+        "status": "tested",
+        "evidence": "Autoplay waited for a response near a flower stall and an inn. Choosing a room was a separate interaction."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "exit-after-scene",
+        "topic": "Story",
+        "title": "Exit normally at an agreed scene boundary",
+        "when": "The player explicitly requests closing the game after the current scene.",
+        "steps": [
+          "A cutscene followed by dialogue still belongs to the scene. Wait for free movement and check the next objective.",
+          "Stop interacting, verify release and choose the verified exit-to-desktop option through the Paimon menu."
+        ],
+        "verify": "The game window closes. Record the last visible goal separately from completion.",
+        "stop": "Do not exit during loading, a fade or a choice. If the menu is ambiguous, stop instead of forcing termination.",
+        "status": "tested",
+        "evidence": "The normal exit worked when an inn scene ended and a new objective appeared."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "ganyu-charged",
+        "topic": "Combat",
+        "title": "Compensate for arrow drop with Ganyu",
+        "when": "Ganyu is available, footing is safe and the target is a confirmed enemy.",
+        "steps": [
+          "Select her current slot and check the line of sight. Use R if needed. Aim slightly higher at long range. Hold left click to charge and release to shoot.",
+          "If the arrow falls short, raise the aim slightly or leave aim mode and approach along a safe path. Verify the remaining target after each shot."
+        ],
+        "verify": "Check damage and enemy health for a hit, then XP and remaining enemies for a defeat.",
+        "stop": "Stop for an NPC, lost sight, unsafe footing or significant health loss.",
+        "status": "tested",
+        "evidence": "A high-ground shot hit Hilichurls. Approaching and raising the aim helped against a Hydro Slime. No universal offset or charge duration was established."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "glide-descent",
+        "topic": "Exploration",
+        "title": "Deploy the glider after leaving the ground",
+        "when": "The character is airborne and gliding is available.",
+        "steps": [
+          "If the wings are closed, tap Space once. Steer toward a visible safe landing and watch stamina and environmental hazards."
+        ],
+        "verify": "Look for deployed wings and the glide animation. Verify landing separately.",
+        "stop": "Do not press Space again with wings open. Prioritize a nearby landing if stamina or conditions worsen.",
+        "status": "tested",
+        "evidence": "Wings opened over snow. Sheer Cold was still dangerous."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "indoor-levels",
+        "topic": "Navigation",
+        "title": "Find the right floor and door",
+        "when": "A target is above, below or behind a door.",
+        "steps": [
+          "Use elevation indicators to find stairs, ramps, hidden doors or lifts. Only board or leave a lift if the platform is stable and there is enough time.",
+          "Face the path, slow down near the doorway and sidestep obstructions. Check the F action, room name and quest marker. Enter once and wait for loading.",
+          "Check the new objective and nearby prompts. If directed next door, locate the new door. Watch for the first reply after a cutscene."
+        ],
+        "verify": "Verify a change in floor, distance, interaction or scene against the active objective.",
+        "stop": "Do not jump to an unknown landing. If latency exceeds the lift stop time, request player assistance and wait for a clear handoff.",
+        "status": "tested",
+        "evidence": "A hidden door and the correct adjoining room were located. A player handled the lift."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "interaction-wheel",
+        "topic": "Controls",
+        "title": "Select among several F prompts with the wheel",
+        "when": "Several interactions are visible and the intended row is below the highlight.",
+        "steps": [
+          "Stand still. Check the target, quest marker and highlight. If already selected, use F directly. Otherwise scroll down one notch, check the new highlight and press F once only if the label matches."
+        ],
+        "verify": "The correct row is selected and the expected interaction opens.",
+        "stop": "Do not scroll for a sole prompt. Stop on lost prompts, no selection change, camera zoom or an important choice.",
+        "status": "tested",
+        "evidence": "Scrolling down selected the flower inspection at the inn. Only downward selection was observed."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "investigate-room",
+        "topic": "Exploration",
+        "title": "Follow the investigation counter and resume questioning",
+        "when": "Room investigation shows clue prompts, a progress counter or a named object.",
+        "steps": [
+          "Check the room and task. Scan each unexamined area. Approach one clue at a time, check the highlighted action and press F once.",
+          "Read the description. After the counter fills, read the next objective, locate its character or inspect the specified object. Switch to deduction when a question appears."
+        ],
+        "verify": "The counter increases or the objective changes.",
+        "stop": "If unchanged, check for a repeat or unfinished description. Do not enter another room without a matching objective.",
+        "status": "tested",
+        "evidence": "Five clues led to a conversation at the inn. Later, inspecting flowers triggered deduction. Counts vary."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "light-cube",
+        "topic": "Combat",
+        "title": "Find the elemental cube mechanic",
+        "when": "A combat prompt specifically calls for an elemental attack against a cube.",
+        "steps": [
+          "Pause attacks on the main target. Locate the cube, adjust range and try one available elemental attack."
+        ],
+        "verify": "Check whether the cube disappears, the prompt changes or the next phase starts.",
+        "stop": "If the cube is not visible or does not react, reassess before spending more skills.",
+        "status": "unverified",
+        "evidence": "The prompt was observed. Which hit destroyed a cube was not confirmed."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "low-obstacle",
+        "topic": "Exploration",
+        "title": "Jump a low obstacle",
+        "when": "The far side and a safe landing are visible.",
+        "steps": [
+          "Align the camera, combine W with one Space tap and check the ground on landing. Reassess the objective."
+        ],
+        "verify": "The character crosses the obstacle and can move.",
+        "stop": "Stop at a ledge or obscured drop and find a safer path.",
+        "status": "tested",
+        "evidence": "W and Space crossed an indoor obstacle. Larger drops can cause damage."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "map-overlap",
+        "topic": "Navigation",
+        "title": "Distinguish a quest from an overlapping waypoint",
+        "when": "Selecting a marker brings up several locations.",
+        "steps": [
+          "Choose the diamond entry for quest details or the location with a teleport action for travel. Read the labels rather than relying on row order.",
+          "Keep an already tracked quest unchanged. Use Esc one layer at a time."
+        ],
+        "verify": "Confirm tracking in the quest details or the teleport button in the location panel. Recheck distance after travel.",
+        "stop": "Stop pressing Esc when free movement returns. Confirm the destination before travel.",
+        "status": "tested",
+        "evidence": "Overlapping entries led to different quest and location panels."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "map-region",
+        "topic": "Navigation",
+        "title": "Switch map regions through the exploration percentage",
+        "when": "The map is open and the target is in another region.",
+        "steps": [
+          "Select the exploration percentage by the region name at bottom right. Choose a region and verify names and landmarks.",
+          "For authorized travel, select a waypoint or Statue of The Seven and verify the panel. Tap F once if prompted."
+        ],
+        "verify": "Region labels change. For actual travel also verify loading and arrival.",
+        "stop": "If only changing the map, stop at the new map. Do not teleport to a mismatched destination.",
+        "status": "tested",
+        "evidence": "Switching from Fontaine to Mondstadt preceded a separate teleport to Windrise."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "nearest-waypoint",
+        "topic": "Navigation",
+        "title": "Choose a usable waypoint for a distant target",
+        "when": "The objective is far away and the current location has not already been confirmed as the nearest waypoint. About 200 m is an example threshold.",
+        "steps": [
+          "Open M, locate the destination by its marker and compare nearby unlocked waypoints. Check the selected name and teleport prompt. Tap F once if offered.",
+          "After loading, read the new distance. Continue on foot if already at the nearest waypoint."
+        ],
+        "verify": "The map closes, loading finishes and location and distance change.",
+        "stop": "Do not keep teleporting if no closer point exists. Do not confirm an uncertain destination.",
+        "status": "tested",
+        "evidence": "A long teleport left more than 200 m. The rest was covered on foot."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "party-edit",
+        "topic": "Party",
+        "title": "Replace a party member",
+        "when": "The player has specified both the outgoing and incoming characters.",
+        "steps": [
+          "From free movement use Esc, then Party Setup. Click the outgoing member and wait for candidates. Check the incoming name and target slot.",
+          "Confirm the replacement button, check the other slots and use Esc one level at a time. Select the active slot separately if requested."
+        ],
+        "verify": "Both the setup and the party list show the intended replacement.",
+        "stop": "Stop for a view-only request, unclear button, unknown slot or name mismatch.",
+        "status": "tested",
+        "evidence": "The Esc route worked. The L shortcut and Alt portrait click were not tested."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "qiqi-heal",
+        "topic": "Healing",
+        "title": "Switch back to the injured character after Qiqi uses E",
+        "when": "Both living characters can switch, the injured one needs healing and Qiqi’s skill is ready.",
+        "steps": [
+          "Back away if losing health. Identify both slots and the starting health. Switch to Qiqi and verify she is active before pressing E.",
+          "Once the skill activates and switching is available, return to the injured character. Keep them on field and watch for periodic healing."
+        ],
+        "verify": "Check the orbiting skill, green numbers or actual health gain. Confirm full health on the same character.",
+        "stop": "Do not retry on cooldown, failed switching or a knockout. If a menu obscures health, report only the verified effect.",
+        "status": "tested",
+        "evidence": "The injured character recovered over several healing ticks. A menu can obscure the final result."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "quest-route",
+        "topic": "Navigation",
+        "title": "Follow the golden route without toggling it off",
+        "when": "Free movement is active and the current objective is a destination.",
+        "steps": [
+          "Check ground, minimap, edge arrows and elevation. Use V once only when guidance is needed and known to be off. Look for a clock prompt for timed objectives.",
+          "Turn to inspect a hidden path. Align the camera with the nearest walkable segment and advance briefly. Check distance and terrain. Reset estimates on a new target."
+        ],
+        "verify": "Safe progress or a new prompt appears. On a cutscene release movement and watch for the first reply.",
+        "stop": "Stop at obstacles or on loss of the objective. Check floor, completion and transitions before moving again.",
+        "status": "tested",
+        "evidence": "V displayed the route. Its toggle-off behavior was taught."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "quest-time",
+        "topic": "Navigation",
+        "title": "Set the correct quest day and time window",
+        "when": "The active stage explicitly requires waiting until a given day and time.",
+        "steps": [
+          "Check the current stage and required day. Use V once when prompted and confirm the clock opened. If it only shows guidance, use the visible Paimon clock entry.",
+          "Set the day and a time within the window. Check the preview, confirm once and wait. Read the next objective or first reply."
+        ],
+        "verify": "The waiting instruction changes to a concrete action.",
+        "stop": "Do not advance repeatedly if the goal is unclear or unchanged.",
+        "status": "tested",
+        "evidence": "A next-day window of 07:00 to 11:00 accepted 07:01. Other quests may differ."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "quest-tracking",
+        "topic": "Navigation",
+        "title": "Find and verify the tracked quest",
+        "when": "The player asks to select or track a task, or the target remains unclear after loading.",
+        "steps": [
+          "Stop the previous route. Inspect the title, completion text and minimap. Once stable, use J if needed. Check the current list and requested title. F5 is for events.",
+          "Distinguish selecting, tracking and starting a challenge. Leave an already tracked task unchanged. Return through Esc one layer at a time."
+        ],
+        "verify": "The tracked status and target marker or objective text agree.",
+        "stop": "Stop at the requested level of selection. Check conflicts or prerequisites instead of repeatedly toggling menus or switching to a different quest.",
+        "status": "tested",
+        "evidence": "J opened the menu and Esc returned. Tracking changed the map location."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "reasoning-clues",
+        "topic": "Story",
+        "title": "Choose an answer from the evidence",
+        "when": "A question and candidate clues are visible.",
+        "steps": [
+          "Read the entire question, eliminated options and clues. Select by meaning. Move, check the pointer, click once and wait.",
+          "For interpretation, association or submission, follow clue-association. Wait for layout and text before each next step."
+        ],
+        "verify": "Check for the accepted mark, a correct response or the next question.",
+        "stop": "A highlighted term might still require submission. Do not spam F or guess when evidence is insufficient.",
+        "status": "tested",
+        "evidence": "Some questions used a circle. Other ones required interpretation and submission. Positions changed."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "scene-handoff",
+        "topic": "Story",
+        "title": "Maintain checks across dialogue, travel and objectives",
+        "when": "A delegated task crosses a door, conversation or scene transition.",
+        "steps": [
+          "Retain the agreed endpoint and ten-second clock. Review the latest screen on delays. Never replay missed actions.",
+          "Release movement during transitions. Look for a reply on the first line even during autoplay. Read a new screen after a confirmed release.",
+          "Handle counters or clue panels separately. When free movement returns, check completion and the new objective despite ambient subtitles. Use the quest list only after transitions settle."
+        ],
+        "verify": "Each state leads to the next observation or authorized action until the agreed end or an explicit blocker.",
+        "stop": "Stop for takeover, lost focus, an unknown result, consequential decisions or the agreed endpoint. Stop checks when the session ends.",
+        "status": "tested",
+        "evidence": "The inn investigation crossed several scenes. Ambient subtitles continued after a new quest appeared. One observation was over 30 seconds late. Revised timing was tested offline."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "side-view",
+        "topic": "Navigation",
+        "title": "Move horizontally in fixed side view",
+        "when": "The scene is side-on and the path runs left or right.",
+        "steps": [
+          "Inspect facing and terrain. Briefly try D to move right or A to move left. Confirm before continuing."
+        ],
+        "verify": "The character advances toward the scene trigger.",
+        "stop": "Release direction when the camera changes or a cutscene starts.",
+        "status": "tested",
+        "evidence": "D led uphill to the next scene in a fixed side view."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "sprint-straight",
+        "topic": "Navigation",
+        "title": "Estimate sprint length on safe straight paths",
+        "when": "The camera faces a clearly visible straight stretch in free movement.",
+        "steps": [
+          "Use W and add Shift on clear stretches. Record the same target, character, movement type, elapsed hold and change in distance.",
+          "Estimate closing speed from distance decrease divided by seconds. Allow stopping space before corners, thresholds, bridges and edges.",
+          "Limit each step to 2500 ms. Recheck stamina, path and distance after release. Use short W taps near the destination."
+        ],
+        "verify": "Distance decreases and the path remains safe. Estimate each movement mode separately.",
+        "stop": "Discard old speed estimates on slopes, detours, collisions or target changes. If accidentally airborne check for closed wings before gliding.",
+        "status": "tested",
+        "evidence": "One flat sample closed 20 m in 2.5 seconds. A bridge overshoot needed player help."
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "rev": 1,
+      "skill": {
+        "id": "wheel-list",
+        "topic": "Controls",
+        "title": "Scroll a settings or character list",
+        "when": "A scrollable region is visible and the player authorized a scroll test.",
+        "steps": [
+          "Place the pointer inside the list. Note the first row and scrollbar. Scroll down or up one notch, then inspect the result."
+        ],
+        "verify": "The rows or thumb move correctly without opening settings or zooming the camera.",
+        "stop": "At an endpoint or on no movement, recheck position. Drag only a separate scrollbar if needed. Avoid binding rows and middle click.",
+        "status": "unverified",
+        "evidence": "Dragging a scrollbar and scrolling down in an F prompt worked. List scrolling still needs testing."
+      }
+    }
+  ]
+}

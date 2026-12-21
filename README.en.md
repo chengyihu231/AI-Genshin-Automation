@@ -1,0 +1,82 @@
+# AI Genshin Automation · AI自动化原神
+
+[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Field notes](docs/field-notes/2026-12-21.md)
+
+A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.** The project provides no AI model, screen capture service or unattended game loop.
+
+```mermaid
+flowchart LR
+    A[Player sets scope] --> B[Assistant observes and consults skill]
+    B --> C[Python API]
+    C --> D[DragonLink foreground check]
+    D -->|USB serial| E[RP2040]
+    E -->|USB HID| F[Game]
+    E -->|Execution and release receipts| D
+    F -->|New frame| B
+```
+
+## 1. Try it without a board
+
+Run from the repository root. Technique lookup needs Python 3.9+ with the standard library. Use Node.js 20+ for the checkpoint example. The full suite and host build target 64-bit Windows, PowerShell and the .NET Framework 4.8 C# compiler.
+
+```powershell
+git clone https://github.com/chengyihu231/AI-Genshin-Automation.git
+Set-Location AI-Genshin-Automation
+python -X utf8 .\skills\genshin-dragon\scripts\techniques.py --lang en find investigation
+node .\examples\observe.mjs
+.\Test-Offline.ps1
+```
+
+The offline script checks catalog consistency, simulates the host, firmware and timing, builds the host and runs previews. Look for `Offline checks passed`. For a minimal build without Node, run just these commands from the checkout.
+
+```powershell
+.\DragonLink\Build.ps1
+python -B .\skills\genshin-dragon\scripts\controller.py preview interact
+```
+
+Look for the F report `0000090000000000` and `submitted=0`. No key was sent. See the [Python example](examples/preview.py) and [simulated scene change](examples/observe.mjs).
+
+## 2. Reproduce the hardware setup
+
+| Part | Details |
+| --- | --- |
+| Raspberry Pi Pico | The original setup used the Pico build of CircuitPython 11.0.0. The host filters for VID 239A, PID 80F4, interface 00. Other RP2040 boards and firmware builds may differ. |
+| One USB data cable | Carries serial and HID traffic. No external serial adapter, jumper wires or second USB port needed. |
+| Windows PC | Build the [host](DragonLink/DragonLink.cs) locally and close editors and terminals holding the serial port. |
+
+1. Back up your board. Check the model and download a compatible UF2 from the [official CircuitPython Pico page](https://circuitpython.org/board/raspberry_pi_pico/). Skip flashing if a compatible runtime is already installed. Flashing replaces the existing firmware.
+2. Hold BOOTSEL while connecting USB. Copy the UF2 to RPI-RP2. After reconnection, copy [code.py](DragonLink/firmware/code.py) to the root of CIRCUITPY. Keep the default USB serial console, HID keyboard and mouse. Connect exactly one matching board.
+3. Run the following from the repository root. The first command checks an idle board and creates a local `DragonLink/board-id.txt`. It refuses to overwrite an existing binding. To switch boards, verify the new hardware and move your existing binding outside the checkout before pairing again.
+
+```powershell
+.\DragonLink\DragonLink.exe bind
+.\DragonLink\DragonLink.exe status
+python -B .\skills\genshin-dragon\scripts\controller.py plan interact
+```
+
+Expect `ok=true` and `state=IDLE` from `status`. The board validates `plan` without sending HID input. Pairing selects the intended device. It does not block other local programs from using the port. Keep the binding, serial logs and credentials private.
+
+## 3. Connect an assistant
+
+Read [SKILL.md](skills/genshin-dragon/SKILL.md) and invoke [controller.py](skills/genshin-dragon/scripts/controller.py) in place. For clients supporting local skills, you can instead copy the entire `skills/genshin-dragon` directory into the client's skill directory. Preserve any existing customized copy. Set the variables below before launching the client and make sure the process inherits them. Load only code you trust.
+
+```powershell
+$env:DRAGONLINK_HOME = (Resolve-Path .\DragonLink).Path
+# Optional. Skip for manual launch. Select the folder containing the game EXE and matching _Data directory.
+$env:GENSHIN_GAME_DIR = Read-Host 'Absolute local game directory'
+```
+
+`open` launches YuanShen.exe or GenshinImpact.exe from the configured directory or reuses a running process. Handle sign-in, updates and verification yourself. The game can stay closed for lookup and preview. A sample first instruction:
+
+> Look up scene transitions. Preview one F key press and explain its report. Do not operate the game.
+
+Before live input, verify permission, the current scene, an idle board and `game_foreground=true`. Actions default to `preview`. Only explicit `run` sends the requested actions. A foreground terminal will normally cause live requests to fail. The host does not steal focus. Hold **F12** to stop a batch or run `.\DragonLink\DragonLink.exe stop` from a separate process. If release cannot be confirmed, stop sending actions and disconnect the board if needed. Delivered events cannot be undone.
+
+## 4. Field notes and limits
+
+- The first edition includes 31 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
+- [Checkpoints](skills/genshin-dragon/references/checkpoints.md) maintain a ten-second schedule and request a fresh observation after release. Blocked calls can miss ticks. Resume from the current screen. Nothing runs after the session ends.
+- The public pairing flow and launch configuration have been tested offline. End-to-end operation on another physical setup is still unverified. Stop on focus loss, an unknown UI or an uncertain receipt.
+- Use only where authorized and check the applicable game and platform rules. Automation may put an account at risk. This independent project includes no game client, assets, accounts or protection bypass.
+
+**[Local-use permission](LICENSE.md)** covers downloading, calling and local reproduction. No redistribution or commercial use.

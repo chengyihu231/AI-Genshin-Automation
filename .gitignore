@@ -1,0 +1,32 @@
+# Local configuration and hardware identities
+board-id.txt
+.env
+.env.*
+*.local
+*.log
+*.pem
+*.key
+*.pfx
+# Generated artifacts
+__pycache__/
+*.py[cod]
+*.exe
+*.pdb
+*.dll
+*.uf2
+*.zip
+*.lock
+*.tmp
+backup/
+dist/
+build/
+.vscode/
+.idea/
+# Private captures and session files
+*.png
+*.jpg
+*.mp4
+*.wav
+session-*.md
+Thumbs.db
+.DS_Store

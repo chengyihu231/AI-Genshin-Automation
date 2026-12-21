@@ -1,0 +1,192 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+const {createCheckpoints} = await import(process.argv[2] ?
+  pathToFileURL(process.argv[2]) : '../skills/genshin-dragon/scripts/checkpoints.mjs');
+function example() {
+  let time=0;
+  const at=[];
+  const inc=ms => {time+=ms};
+  const watch=createCheckpoints({now:()=>time,sleep:async ms=>inc(ms)});
+  const read=async()=>{at.push(time);return true};
+  return {watch,inc,read,at};
+}
+const good={mode:'run',ok:true,submitted:1,completed:1,released:true};
+test('fixed schedule across scenes, early read, late read and multiple missed ticks',async()=>{
+  const {watch,inc,read,at}=example();
+  await watch.check(read);
+  inc(3300); await watch.check(read,'now');
+  await watch.check(read); await watch.check(read);
+  inc(11000);assert.equal((await watch.check(read)).lateMs,1000);
+  await watch.check(read);
+  inc(36000);await watch.check(read);await watch.check(read);
+  assert.deepEqual(at,[0,3300,10000,20000,31000,40000,76000,80000]);
+});
+test('an action spans a deadline, recheck after receipt, no second action on stale view',async()=>{
+  const {watch,inc,read,at}=example();
+  await watch.check(read);
+  const id=watch.begin();
+  assert.equal((await watch.check(read)).state,'pending');
+  assert.throws(()=>watch.begin());
+  inc(500);watch.finish(id,good);
+  assert.throws(()=>watch.begin());
+  assert.equal((await watch.check(read)).state,'review');
+  await watch.check(read);
+  assert.deepEqual(at,[0,10000,10500,20000]);
+});
+test('receipt arriving mid-capture does not validate that frame',async()=>{
+  const {watch,read}=example();
+  await watch.check(read);
+  const id=watch.begin();
+  assert.equal((await watch.check(async()=>{watch.finish(id,good);return true})).state,'recheck');
+  assert.throws(()=>watch.begin());
+  assert.equal((await watch.check(read)).state,'review');
+});
+test('slow capture and stale decision require recheck',async()=>{
+  const {watch,inc,read}=example();
+  assert.equal((await watch.check(async()=>{inc(12200);return true})).state,'recheck');
+  assert.throws(()=>watch.begin());
+  assert.equal((await watch.check(read)).nextMs,7800);
+  inc(7801);assert.throws(()=>watch.begin());
+});
+test('unknown, unconfirmed and mismatched receipts stop the session',async()=>{
+  for (const patch of [{ok:false},{released:false},{completed:0},{mode:'plan'},{submitted:2},{stop_unconfirmed:true},null]) {
+    const {watch,read}=example();
+    await watch.check(read);
+    const id=watch.begin();
+    assert.throws(()=>watch.finish(id,patch&&{...good,...patch}));
+    assert.equal((await watch.check(read)).state,'stopped');
+  }
+});
+test('handoff and loss of read access stop future checks',async()=>{
+  const {watch,read,at}=example();
+  await watch.check(read);
+  const id=watch.begin();watch.stop();
+  assert.equal(watch.finish(id,good),'stopped');
+  assert.equal((await watch.check(read)).state,'stopped');
+  assert.deepEqual(at,[0]);
+  const b=example();
+  assert.equal((await b.watch.check(async()=>false)).state,'stopped');
+  assert.throws(()=>b.watch.begin());
+});
+test('only one outstanding read, no delivery after stop',async()=>{
+  const {watch}=example();
+  let done;
+  const pending=watch.check(()=>new Promise(resolve=>{done=resolve}));
+  await assert.rejects(watch.check(async()=>true));
+  watch.stop();done(true);
+  assert.equal((await pending).state,'stopped');
+});
+test('read exceptions stop the session',async()=>{
+  const {watch,read}=example();
+  await assert.rejects(watch.check(async()=>{throw Error('No window')}));
+  assert.equal((await watch.check(read)).state,'stopped');
+});
+
+test('near-deadline release reads immediately and again on the original tick',async()=>{
+  const {watch,read,at,inc}=example();
+  await watch.check(read);
+  const id=watch.begin();
+  inc(9680);
+  watch.finish(id,good);
+  const frame=await watch.check(read);
+  assert.equal(frame.state,'review');
+  assert.equal(frame.nextMs,10000);
+  assert.equal(frame.refreshed,true);
+  assert.deepEqual(at,[0,9680,10000]);
+  inc(3000);
+  assert.doesNotThrow(()=>watch.begin());
+});
+test('a second slow frame cannot cause an unbounded read loop',async()=>{
+  const {watch,read,at,inc}=example();
+  await watch.check(read);
+  inc(9990);
+  const frame=await watch.check(async()=>{await read(); if(at.length===3)inc(9900); return true},'now');
+  assert.deepEqual(at,[0,9990,10000]);
+  assert.equal(frame.state,'recheck');
+  assert.throws(()=>watch.begin());
+  await watch.check(read);
+  assert.equal(at.at(-1),20000);
+});
+test('overdue by 36.7s takes one current frame and counts three skipped ticks',async()=>{
+  const {watch,read,at,inc}=example();
+  await watch.check(read);
+  inc(46700);
+  const frame=await watch.check(read);
+  assert.equal(frame.lateMs,36700);
+  assert.equal(frame.skippedTicks,3);
+  assert.equal(frame.nextMs,3300);
+  await watch.check(read);
+  assert.deepEqual(at,[0,46700,50000]);
+});
+for (const event of ['finish','stop','bad receipt']) {
+  test(event+' wakes a sleeping observer without a delayed read',async()=>{
+    let time=0, wake, reads=0;
+    const watch=createCheckpoints({now:()=>time,sleep:()=>new Promise(r=>{wake=r})});
+    const read=async()=>{reads++;return true};
+    await watch.check(read);
+    const id=watch.begin();
+    const waiting=watch.check(read);
+    time=500;
+    if(event==='finish') watch.finish(id,good);
+    if(event==='stop') watch.stop();
+    if(event==='bad receipt') assert.throws(()=>watch.finish(id,'invalid'));
+    const result=await Promise.race([waiting,new Promise(r=>setImmediate(()=>r('still waiting')))]);
+    assert.notEqual(result,'still waiting');
+    assert.equal(result.state,event==='finish'?'review':'stopped');
+    if(event==='finish') assert.equal(result.nextMs,9500);
+    time=10000;
+    wake();
+    await new Promise(r=>setImmediate(r));
+    assert.equal(reads,event==='finish'?2:1);
+  });
+}
+test('raw controller output must be one complete matching receipt',async()=>{
+  for(const raw of [JSON.stringify(good), '', 'timeout', '{}', JSON.stringify(good)+'{}']) {
+    const {watch,read}=example();
+    await watch.check(read);
+    const id=watch.begin();
+    if(raw===JSON.stringify(good)){
+      assert.equal(watch.finish(id,raw),'recheck');
+      assert.throws(()=>watch.begin());
+    }else {
+      assert.throws(()=>watch.finish(id,raw));
+      assert.equal((await watch.check(read)).state,'stopped');
+    }
+  }
+});
+test('loss of view on the refresh blocks input even if first frame looked safe',async()=>{
+  const {watch,inc,read}=example();
+  await watch.check(read);
+  inc(9800);
+  let frames=0;
+  assert.equal((await watch.check(async()=>++frames===1,'now')).state,'stopped');
+  assert.throws(()=>watch.begin());
+});
+test('production timer is interrupted by a real release notification', {timeout:1500},async()=>{
+  const watch=createCheckpoints();
+  const read=async()=>true;
+  await watch.check(read);
+  const ticket=watch.begin(3);
+  const frame=watch.check(read);
+  setTimeout(()=>watch.finish(ticket,{...good,submitted:3,completed:3}),15);
+  const result=await frame;
+  assert.equal(result.state,'review');
+  assert.ok(result.nextMs>8000);
+  watch.stop();
+});
+test('simulated investigation, dialogue, transition and new objective share one clock',async()=>{
+  const {watch,read,at,inc}=example();
+  await watch.check(read);
+  for(const [count,elapsed] of [[1,4400],[1,5250],[6,7200],[1,4100]]){
+    const ticket=watch.begin(count);
+    inc(elapsed);
+    watch.finish(ticket,{...good,submitted:count,completed:count});
+    assert.equal((await watch.check(read)).state,'review');
+  }
+  // No input at the transition. Observe the next objective on the original grid.
+  await watch.check(read);
+  watch.stop();
+  assert.throws(()=>watch.begin());
+  assert.deepEqual(at,[0,4400,9650,10000,17200,20000,24100,30000]);
+});

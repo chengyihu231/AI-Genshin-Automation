@@ -1,0 +1,4 @@
+interface:
+  display_name: "龙娘玩原神 · Genshin Dragon"
+  short_description: "查询双语原神技巧、预演按键和学习新操作 / Look up, preview and learn PC controls"
+  default_prompt: "使用 $genshin-dragon 查找当前场景的游戏技巧并预演。Use $genshin-dragon to review a technique and preview its inputs."
