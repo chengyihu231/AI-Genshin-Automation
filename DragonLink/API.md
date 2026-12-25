@@ -78,12 +78,15 @@ except dragon.DragonError as exc:
 
 ## 命令行与批次
 
+**四叶印**　`controller.py preview grapple` 等价于预演一次 `dragon.key("T")`。默认 80 毫秒，键盘报告为 `0000170000000000`，松开时八字节全零。预览不访问设备。首次使用时，在已绑定的设备上用 `controller.py plan grapple` 核对板端支持，不发键。旧固件即使协议号相同也可能返回 `DR1 ERR KEYS`，主机会在执行第一步前取消整批。此时需核对 SDK、重新构建主机并更新板上程序后再验证。
+
 直路上，`controller.py preview forward 5000` 和 `controller.py preview sprint 5000` 分别预演普通前进和冲刺。SDK 等价调用是 `dragon.py preview straight 5000` 和 `dragon.py preview straight 5000 --sprint`。总按键时长 20–6000 毫秒。按每步最多 2500 毫秒取最少步数，均分到 1–3 步。五秒用两步，六秒用三步。步骤之间没有额外等待，仍会松键并核对回执，实际耗时包含通信开销。保持原有固件和单步限制。侧移、后退和通用 `key` 仍限单步。
 
 `dragon.py` 支持 `key`、`move`、`click`、`wheel`、`alt-click`、`dialogue`、`straight` 和 `batch`。`controller.py` 还提供游戏动作别名，如 `interact` 表示 F、`forward 600` 表示 W 持续 600 毫秒。两个 Python 入口省略动作模式时均默认预览。独立命令直接跟在脚本名后。技能用法见 [SKILL.md](../skills/genshin-dragon/SKILL.md)。
 
 ```powershell
 $ctl = '.\skills\genshin-dragon\scripts\controller.py'
+python -B $ctl preview grapple
 python -B $ctl preview forward 600
 python -B $ctl preview key W+SHIFT --ms 800 --dx -80
 python -B $ctl preview move -120 30 --ms 200
@@ -98,7 +101,7 @@ python -B $ctl preview dialogue 2
 
 | 步骤字段 | 默认值 | 限制 |
 | --- | --- | --- |
-| `keys` | `[]` | `A B D E F J M Q R S V W X Z 1 2 3 4 SPACE ESC` 中最多六个普通键，可加左 `SHIFT`。`ALT` 只用于特殊手势 |
+| `keys` | `[]` | `A B D E F J M Q R S T V W X Z 1 2 3 4 SPACE ESC` 中最多六个普通键，可加左 `SHIFT`。`ALT` 只用于特殊手势 |
 | `ms` | 80 | 整数 20–2500 毫秒 |
 | `gap_ms` | 0 | 释放后等待 0–1500 毫秒，整数 |
 | `button` | `"none"` | `"none"`、`"left"`、`"right"` |

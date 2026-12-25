@@ -9,7 +9,7 @@ import sys
 
 _EXE = Path(__file__).resolve().parents[1] / "DragonLink.exe"
 _MODES = ("preview", "plan", "run")
-_KEYS = frozenset("A B D E F J M Q R S V W X Z 1 2 3 4 SPACE ESC SHIFT ALT".split())
+_KEYS = frozenset("A B D E F J M Q R S T V W X Z 1 2 3 4 SPACE ESC SHIFT ALT".split())
 _FIELDS = frozenset(("keys", "ms", "dx", "dy", "button", "gap_ms", "wheel"))
 _ABSENT = object()
 

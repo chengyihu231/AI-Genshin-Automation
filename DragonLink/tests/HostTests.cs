@@ -21,7 +21,7 @@ class FakeWire : IWire {
             case "PLAN":
                 plans++;
                 prefix=p[2]+" "+p[3];
-                if(behavior=="old-fw" && p[5]=="X") data.Enqueue("DR1 ERR KEYS");
+                if(behavior=="old-fw" && (p[5]=="X" || p[5]=="T")) data.Enqueue("DR1 ERR KEYS");
                 else if(p[5]=="ALT") data.Enqueue("DR1 PLAN "+prefix+" 0400000000000000 1 -400 100 1000");
                 else if(p[5]=="WHEEL") data.Enqueue("DR1 PLAN "+prefix+" 0000000000000000 0 0 -2 80 WHEEL");
                 else if(behavior=="outside") data.Enqueue("DR1 PLAN "+prefix+" 0000000000000000 1 0 0 80");
@@ -74,6 +74,7 @@ static class Tests {
         }
         Must(f[0].Keyboard=="0000090000000000");
         Must(Parse("{'keys':['x']}")[0].Keyboard=="00001B0000000000");
+        Must(Parse("{'keys':['t']}")[0].Keyboard=="0000170000000000");
         Must(Parse("{'keys':['W','SHIFT'],'dx':-1600}")[0].Keyboard=="02001A0000000000");
         Must(Parse("{'button':'right'}")[0].Buttons==2);
         var wheel=Parse("{'wheel':-2}");
@@ -148,14 +149,16 @@ static class Tests {
             }
             if(mode=="pulse") Must(fake.keeps>=2);
         }
-        // Rejection of X on older boards must cancel the entire batch before a DO.
-        var oldWire=new FakeWire {behavior="old-fw"};
-        var oldBoard=new Session(oldWire,delegate{});
-        oldBoard.Connect("0123456789ABCDEF");
-        bool unsupported=false;
-        try {oldBoard.Execute(Parse("{'keys':['F']},{'keys':['X']}"),true);}
-        catch(IOException exc) {unsupported=exc.Message=="DR1 ERR KEYS";}
-        Must(unsupported && oldWire.plans==2 && oldWire.actions==0 && oldBoard.Submitted==0);
+        // Reject the whole batch before sending even the first F to an older board.
+        foreach(string key in new[]{"X","T"}) {
+            var oldWire=new FakeWire {behavior="old-fw"};
+            var oldBoard=new Session(oldWire,delegate{});
+            oldBoard.Connect("0123456789ABCDEF");
+            bool unsupported=false;
+            try {oldBoard.Execute(Parse("{'keys':['F']},{'keys':['"+key+"']}"),true);}
+            catch(IOException exc) {unsupported=exc.Message=="DR1 ERR KEYS";}
+            Must(unsupported && oldWire.plans==2 && oldWire.actions==0 && oldBoard.Submitted==0);
+        }
         var click=new FakeWire {behavior="outside"};
         var guarded=new Session(click,delegate{},delegate{throw new OperationCanceledException();});
         guarded.Connect("0123456789ABCDEF");

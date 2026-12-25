@@ -139,6 +139,16 @@ class TestLink(unittest.TestCase):
         self.assertFalse(self.k.reports + self.m.reports)
         self.say(PLAN + "1 80 SHIFT+A+B+E+F+J+M 0 0 0", PLAN + "1 0200040508090D10 0 0 0 80")
 
+    def test_t_plan_press_and_release(self):
+        self.connect()
+        self.say(PLAN + "1 80 T 0 0 0", PLAN + "1 0000170000000000 0 0 0 80")
+        self.assertFalse(self.k.reports + self.m.reports)
+        self.say(DO + "1 80 T 0 0 0", DOWN + "1")
+        self.advance(80)
+        self.heard(UP + "1 DONE")
+        self.assertEqual(self.k.reports, [bytes.fromhex("0000170000000000"), bytes(8)])
+        self.assertFalse(self.m.reports)
+
     def test_x_plan_press_and_release(self):
         self.connect()
         self.say(PLAN + "1 80 X 0 0 0", PLAN + "1 00001B0000000000 0 0 0 80")

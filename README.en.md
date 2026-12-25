@@ -74,9 +74,9 @@ Before live input, verify permission, the current scene, an idle board and `game
 
 ## 4. Field notes and limits
 
-[Dec 25 · Movement and combat in the garden](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
+[Dec 25 · The secret garden, Four-Leaf Sigils and Hotel Debord](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
 
-- The first edition includes 31 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
+- The catalog includes 34 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
 - [Checkpoints](skills/genshin-dragon/references/checkpoints.md) maintain a ten-second schedule and request a fresh observation after release. Blocked calls can miss ticks. Resume from the current screen. Nothing runs after the session ends.
 - The public pairing flow and launch configuration have been tested offline. End-to-end operation on another physical setup is still unverified. Stop on focus loss, an unknown UI or an uncertain receipt.
 - Use only where authorized and check the applicable game and platform rules. Automation may put an account at risk. This independent project includes no game client, assets, accounts or protection bypass.

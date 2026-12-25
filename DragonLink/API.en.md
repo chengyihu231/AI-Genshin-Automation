@@ -78,12 +78,15 @@ Wrap individual step dictionaries in a list, for example `dragon.execute([dragon
 
 ## Command line and batches
 
+**Four-Leaf Sigil** — `controller.py preview grapple` previews one `dragon.key("T")` locally. The default hold is 80 ms. The keyboard report is `0000170000000000` followed by eight zero bytes on release. To check support on a paired board without sending input, use `controller.py plan grapple`. Older firmware can report `DR1 ERR KEYS` even with the same protocol version. The host cancels the whole batch before the first action. Check the SDK, rebuild the host and update the board code before testing again.
+
 Use `controller.py preview forward 5000` or `controller.py preview sprint 5000` for a clear straight path. The SDK equivalents are `dragon.py preview straight 5000` and `dragon.py preview straight 5000 --sprint`. Total hold time ranges from 20 to 6000 ms. The SDK distributes it evenly across the minimum number of steps up to 2500 ms each. Five seconds takes two steps, six seconds takes three. The board releases between steps and the host checks each receipt without an added delay. Allow for communication time. No firmware update is necessary. Sideways movement, backing up and generic `key` actions retain the single-step limit.
 
 `dragon.py` supports `key`, `move`, `click`, `wheel`, `alt-click`, `dialogue`, `straight` and `batch`. `controller.py` adds action names such as `interact` for F and `forward 600` for holding W for 600 ms. Both Python entry points default to preview when the action mode is omitted. Pass standalone commands directly after the script name. See [SKILL.md](../skills/genshin-dragon/SKILL.md) for the skill.
 
 ```powershell
 $ctl = '.\skills\genshin-dragon\scripts\controller.py'
+python -B $ctl preview grapple
 python -B $ctl preview forward 600
 python -B $ctl preview key W+SHIFT --ms 800 --dx -80
 python -B $ctl preview move -120 30 --ms 200
@@ -98,7 +101,7 @@ Other languages may launch `DragonLink.exe preview`, `DragonLink.exe plan` or `D
 
 | Step field | Default | Limits |
 | --- | --- | --- |
-| `keys` | `[]` | Up to six ordinary keys from `A B D E F J M Q R S V W X Z 1 2 3 4 SPACE ESC`, plus optional left `SHIFT`. `ALT` is reserved for the special gesture |
+| `keys` | `[]` | Up to six ordinary keys from `A B D E F J M Q R S T V W X Z 1 2 3 4 SPACE ESC`, plus optional left `SHIFT`. `ALT` is reserved for the special gesture |
 | `ms` | 80 | Integer 20–2500 milliseconds |
 | `gap_ms` | 0 | Integer 0–1500 milliseconds after release |
 | `button` | `"none"` | `"none"`, `"left"` or `"right"` |

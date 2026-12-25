@@ -13,7 +13,7 @@ sealed class Step
     public int Ms, Gap, X, Y, Buttons, Wheel;
     public string Keys, Keyboard;
     public bool AltClick { get { return Keys=="ALT"; } }
-    const string Allowed = "ABDEFJMQRSVWXZ1234";
+    const string Allowed = "ABDEFJMQRSTVWXZ1234";
 
     static Dictionary<string,XElement> Members(XElement node, params string[] fields)
     {

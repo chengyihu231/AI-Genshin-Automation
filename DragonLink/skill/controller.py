@@ -33,7 +33,7 @@ def locate_sdk(script, home):
 PRESS = {
     "track": "V", "map": "M", "backmenu": "ESC", "interact": "F",
     "jump": "W+SPACE", "glide": "SPACE", "skill": "E", "burst": "Q",
-    "drop": "X", "quests": "J", "pack": "B", "aim": "R",
+    "grapple": "T", "drop": "X", "quests": "J", "pack": "B", "aim": "R",
 }
 WALK = {"forward": "W", "back": "S", "left": "A", "right": "D", "sprint": "W+SHIFT"}
 

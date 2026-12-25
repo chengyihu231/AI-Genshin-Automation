@@ -591,6 +591,80 @@
         "status": "taught",
         "evidence": "E hit a nearby Hydro Slime. The general switch and burst timing was taught and does not establish a boss strategy. Foliage obscured the garden fight. Sandrone fell to about 14% HP and the player took over. Independent clearance was not confirmed."
       }
+    },
+    {
+      "date": "2026-12-25",
+      "rev": 1,
+      "skill": {
+        "topic": "Navigation",
+        "title": "Cross a gap using a Four-Leaf Sigil",
+        "when": "The destination platform, its sigil and the T prompt are visible.",
+        "steps": [
+          "Face the sigil leading to the destination. Tap T once when the prompt lights up. Wait through the flight.",
+          "After landing, check the ground, the next sigil and the objective."
+        ],
+        "verify": "Confirm airborne travel and a stable landing on the intended platform.",
+        "stop": "Stop if the prompt is dark, targets overlap, focus is lost or the receipt is incomplete. Stay back from the edge.",
+        "evidence": "Two crossings worked in the secret garden with the tested bindings.",
+        "id": "four-leaf-sigil",
+        "status": "tested"
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "rev": 1,
+      "skill": {
+        "topic": "Puzzles",
+        "title": "Guide the yellow orb from behind",
+        "when": "Approaching the garden orb moves it and the destination is visible.",
+        "steps": [
+          "Frame both the orb and the destination. Stand with the orb between the character and the goal.",
+          "Step briefly and release. Watch which way the orb moves. Circle behind it to correct drift and shorten steps near the goal."
+        ],
+        "verify": "The green passage opens once the orb arrives. Check the surface before crossing.",
+        "stop": "Stop pushing if the orb is hidden, off course or stationary. Change the view and distinguish the orb from the quest marker.",
+        "evidence": "In the garden, approaching from behind on the left moved the orb forward and right. The passage opened and the character crossed the ramp.",
+        "id": "garden-orb",
+        "status": "tested"
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "rev": 1,
+      "skill": {
+        "topic": "Exploration",
+        "title": "Check for obscured chests before leaving a domain",
+        "when": "Chest collection is in scope and the character blocks the view or a domain exit is nearby.",
+        "steps": [
+          "Shift the camera slightly to inspect the area hidden by the character, platform edges and both sides of the exit.",
+          "Confirm safe footing and the chest prompt. Open it, verify each pickup prompt and review rewards before resuming the quest."
+        ],
+        "verify": "Check for an open chest, reward notifications and any visible drops still nearby.",
+        "stop": "Skip interaction if it would exit, start a conversation or challenge, or spend resources. Ask if collection is outside the agreed scope.",
+        "evidence": "A player pointed out the hidden Common Chest. An Exquisite Chest on a platform and a Precious Chest near the exit were also opened.",
+        "id": "chest-occlusion",
+        "status": "tested"
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "rev": 2,
+      "skill": {
+        "id": "indoor-levels",
+        "topic": "Navigation",
+        "title": "Find the right floor and door",
+        "when": "A target is above, below or behind a door.",
+        "steps": [
+          "Use elevation indicators to find stairs, ramps, hidden doors or lifts. Only board or leave a lift if the platform is stable and there is enough time.",
+          "On switchback stairs, follow the visible ascending flight even if the distance briefly rises. Clear the inner post before turning at the landing.",
+          "Face the path, slow down near the doorway and sidestep obstructions. Check the F action, room name and quest marker. Enter once and wait for loading.",
+          "Check the new objective and nearby prompts. If directed next door, locate the new door. Watch for the first reply after a cutscene."
+        ],
+        "verify": "Verify a change in floor, distance, interaction or scene against the active objective.",
+        "stop": "Do not jump to an unknown landing. If latency exceeds the lift stop time, request player assistance and wait for a clear handoff.",
+        "status": "tested",
+        "evidence": "A hidden door and the correct adjoining room were located. A player handled the lift. At Hotel Debord, the distance rose from 12 to 22 m during the ascent before the upstairs scene triggered."
+      }
     }
   ]
 }

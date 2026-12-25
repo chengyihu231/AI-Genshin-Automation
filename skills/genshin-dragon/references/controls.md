@@ -10,6 +10,7 @@ The in-repository controller locates DragonLink in the same checkout. For a sepa
 
 ```powershell
 python -B scripts/controller.py preview interact
+python -B scripts/controller.py preview grapple
 python -B scripts/controller.py preview forward 600
 python -B scripts/controller.py preview wheel -1
 python -B scripts/controller.py preview dialogue 3
@@ -43,6 +44,7 @@ python -B scripts/controller.py preview dialogue 3
 | 地图、返回、背包 / Map, back, inventory | M, Esc, B | `map`, `backmenu`, `pack` | Esc 每次一层。Leave one layer at a time. |
 | 移动 / Move | W A S D | `forward 600`, `left 250`, `back 300`, `right 250` | 先对准可走路线。Face the walkable route first. Durations are in ms. |
 | 冲刺 / Sprint | W + Shift | `sprint 800` | 只在直路。Keep a stopping margin at ledges and turns. |
+| 四叶印 / Four-Leaf Sigil | T | `grapple` | 首次用 `plan grapple` 核对板端支持。对准并等提示亮起，单按后确认落点。Check board support first. Tap once when the intended sigil lights up and verify landing. |
 | 跳、滑翔、松手 / Jump, glide, drop | W + Space, Space, X | `jump`, `glide`, `drop` | 空中确认羽翼未开，松手前确认安全地面。Check wings and landing before acting. |
 | 切人和技能 / Party and skills | 1–4, E, Q | `slot 2`, `skill`, `burst` | 核对队员、冷却和能量。Confirm the current slot, cooldown and energy. |
 | 普攻、瞄准、蓄力 / Attack, aim, charge | 左键 / left, R, hold left | `attack`, `aim`, `charge 1800` | 蓄力时长仅供演示。Verify actual charge and hit. |

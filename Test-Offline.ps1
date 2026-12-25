@@ -12,11 +12,14 @@ try {
     & "$PSScriptRoot\DragonLink\Build.ps1"
     & $Python -B -X utf8 "$PSScriptRoot\examples\preview.py"
     if ($LASTEXITCODE -ne 0) { throw 'SDK preview failed' }
-    $raw = & $Python -B -X utf8 "$PSScriptRoot\skills\genshin-dragon\scripts\controller.py" preview interact
-    if ($LASTEXITCODE -ne 0) { throw 'Skill preview failed' }
-    $step = $raw | ConvertFrom-Json
-    if ($step.ok -ne $true -or $step.mode -ne 'preview' -or $step.submitted -ne 0 -or $step.steps[0].keyboard_hex -ne '0000090000000000') {
-        throw 'Unexpected skill receipt'
+    $reports = @{ interact = '0000090000000000'; grapple = '0000170000000000' }
+    foreach ($action in $reports.Keys) {
+        $raw = & $Python -B -X utf8 "$PSScriptRoot\skills\genshin-dragon\scripts\controller.py" preview $action
+        if ($LASTEXITCODE -ne 0) { throw "Skill preview failed for $action" }
+        $step = $raw | ConvertFrom-Json
+        if ($step.ok -ne $true -or $step.mode -ne 'preview' -or $step.submitted -ne 0 -or $step.steps.Count -ne 1 -or $step.steps[0].keyboard_hex -ne $reports[$action]) {
+            throw "Unexpected skill receipt for $action"
+        }
     }
     foreach ($action in 'forward','sprint') {
         $duration = if ($action -eq 'forward') { 6000 } else { 5000 }

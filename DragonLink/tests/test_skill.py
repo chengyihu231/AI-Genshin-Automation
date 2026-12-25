@@ -53,7 +53,7 @@ class TestSkill(unittest.TestCase):
                     translate(["run", action, value])
 
     def test_observed_controls(self):
-        for name, key in (("quests","J"),("pack","B"),("aim","R"),("drop","X")):
+        for name, key in (("quests","J"),("pack","B"),("aim","R"),("drop","X"),("grapple","T")):
             self.assertEqual(translate([name]), ["preview","key",key])
         self.assertEqual(translate(["turn","-90"]), ["preview","move","-960","0","--ms","480"])
         self.assertEqual(translate(["plan","turn","30"])[2], "320")

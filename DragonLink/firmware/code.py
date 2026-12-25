@@ -6,7 +6,7 @@ No HID at startup. One bounded action at a time, never a macro queue.
 HEX = "0123456789ABCDEF"
 KEYS = {
     "A": 4, "B": 5, "D": 7, "E": 8, "F": 9, "J": 13, "M": 16,
-    "Q": 20, "R": 21, "S": 22, "V": 25, "W": 26, "X": 27, "Z": 29,
+    "Q": 20, "R": 21, "S": 22, "T": 23, "V": 25, "W": 26, "X": 27, "Z": 29,
     "1": 30, "2": 31, "3": 32, "4": 33, "ESC": 41, "SPACE": 44,
 }
 DOC_KEYS = (31, 39, 33, 39)  # 2040
