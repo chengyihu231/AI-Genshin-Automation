@@ -91,6 +91,18 @@ def dialogue(count=1):
     return [key("F", gap_ms=420 if i + 1 < count else 0) for i in range(count)]
 
 
+def straight(ms, *, sprint=False):
+    """One forward batch. Each step releases, with no additional scheduled gap."""
+    _range("ms", ms, 20, 6000)
+    if type(sprint) is not bool:
+        raise ValueError("sprint must be a boolean")
+    # Balance the holds so that 2501 or 5001 ms never leaves a sub-20 ms tail.
+    count = (ms + 2499) // 2500
+    hold, extra = divmod(ms, count)
+    chord = "W+SHIFT" if sprint else "W"
+    return [key(chord, ms=hold + int(i < extra)) for i in range(count)]
+
+
 def _unique(pairs):
     obj = {}
     for k, v in pairs:
@@ -214,6 +226,9 @@ def _cli(argv):
     for sub in (press, mouse, tap):
         sub.add_argument("--ms", type=int, default=80)
     commands.add_parser("dialogue").add_argument("count", type=int, nargs="?", default=1)
+    travel = commands.add_parser("straight", allow_abbrev=False)
+    travel.add_argument("ms", type=int)
+    travel.add_argument("--sprint", action="store_true")
     commands.add_parser("batch").add_argument("file", help="UTF-8 JSON file, or - for stdin")
     args = vars(parser.parse_args(argv))
     action = args.pop("action")
@@ -226,6 +241,8 @@ def _cli(argv):
         steps = obj["steps"]
     elif action == "dialogue":
         steps = dialogue(**args)
+    elif action == "straight":
+        steps = straight(**args)
     else:
         steps = [{"key": key, "move": move, "click": click, "alt-click": alt_click,
                   "wheel": wheel}[action](**args)]

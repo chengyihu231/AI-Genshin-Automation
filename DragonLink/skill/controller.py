@@ -62,6 +62,12 @@ def translate(args):
     if action in WALK:
         if len(rest) != 1 or not rest[0].isascii() or not rest[0].isdecimal():
             raise ValueError("Walking requires one duration in ms")
+        ms = int(rest[0])
+        limit = 6000 if action in ("forward", "sprint") else 2500
+        if not 20 <= ms <= limit:
+            raise ValueError(f"{action} requires 20..{limit} ms")
+        if ms > 2500:
+            return [mode, "straight", str(ms)] + (["--sprint"] if action == "sprint" else [])
         return [mode, "key", WALK[action], "--ms", rest[0]]
     if action == "slot":
         if len(rest) != 1 or rest[0] not in ("1", "2", "3", "4"):

@@ -552,6 +552,45 @@
         "status": "unverified",
         "evidence": "Dragging a scrollbar and scrolling down in an F prompt worked. List scrolling still needs testing."
       }
+    },
+    {
+      "date": "2026-12-25",
+      "rev": 2,
+      "skill": {
+        "id": "sprint-straight",
+        "topic": "Navigation",
+        "title": "Estimate sprint length on safe straight paths",
+        "when": "The camera faces a clearly visible straight stretch in free movement.",
+        "steps": [
+          "Use W and add Shift on clear stretches. Record the same target, character, movement type, elapsed hold and change in distance.",
+          "Estimate closing speed from distance decrease divided by seconds. Allow stopping space before corners, thresholds, bridges and edges.",
+          "Keep a margin within both visible clear ground and remaining distance. With measured speed and enough stamina, prefer about 5 seconds of forward movement or sprinting per batch where safe. Cap the batch at 6 seconds. Each step releases after at most 2.5 seconds. Shorten near the goal.",
+          "After confirmed release, check terrain, distance and stamina immediately. Observe without resending while pending. Avoid long batches near enemies, poor visibility or drops."
+        ],
+        "verify": "Distance decreases and the path remains safe. Estimate each movement mode separately.",
+        "stop": "Discard old speed estimates on slopes, detours, collisions or target changes. If accidentally airborne check for closed wings before gliding. If the scene limits sprinting, use normal forward movement.",
+        "status": "tested",
+        "evidence": "One flat sample closed 20 m in 2.5 seconds. A bridge overshoot needed player help. The garden sprint closed from 35 m to 16 m in 2.4 s. About 8 m/s applies to that sample alone. Batches of 5 to 6 seconds have only passed offline previews. Live pauses and distance remain unverified."
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "rev": 2,
+      "skill": {
+        "id": "combat-range",
+        "topic": "Combat",
+        "title": "Close the distance before committing skills",
+        "when": "A confirmed enemy is visible and the character needs to move closer.",
+        "steps": [
+          "Check the party and range. Approach and tap left click for a normal attack. Check the hit and cooldown before E.",
+          "Reserve Q until the target is in range and stable. Back off and heal if health drops quickly.",
+          "Stop long runs on enemy contact. With several seconds of delay, seek clear sightlines and check health and the active character after each action. Stop sending input if unexpected party switches or skills suggest player takeover."
+        ],
+        "verify": "Look for a hit effect, damage, an enemy health change or a new phase.",
+        "stop": "If the enemy disappears, health does not move or a mechanic prompt appears, reassess before using bursts. Release inputs for cutscenes.",
+        "status": "taught",
+        "evidence": "E hit a nearby Hydro Slime. The general switch and burst timing was taught and does not establish a boss strategy. Foliage obscured the garden fight. Sandrone fell to about 14% HP and the player took over. Independent clearance was not confirmed."
+      }
     }
   ]
 }

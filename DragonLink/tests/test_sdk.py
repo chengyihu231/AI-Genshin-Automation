@@ -47,6 +47,34 @@ class TestSdk(unittest.TestCase):
         self.assertEqual(self.cli("dialogue", "6")[0], 0)
         self.assertEqual(len(self.payload("preview")), 6)
 
+    def test_straight_total_and_limits(self):
+        for ms in range(20, 6001):
+            steps = dragon.straight(ms)
+            self.assertEqual(len(steps), 1 + (ms > 2500) + (ms > 5000))
+            self.assertEqual(sum(s["ms"] for s in steps), ms)
+            self.assertTrue(all(20 <= s["ms"] <= 2500 and s["gap_ms"] == 0
+                                and s["keys"] == ["W"] for s in steps))
+        for ms in (False, 19, 6001, 22.5, "5000"):
+            with self.assertRaises(ValueError):
+                dragon.straight(ms)
+        with self.assertRaises(ValueError):
+            dragon.straight(5000, sprint="false")
+        for args in (["run", "straight", "6001"], ["run", "straight", "100", "--spr"],
+                     ["run", "key", "W", "--ms", "5000"]):
+            self.assertNotEqual(self.cli(*args)[0], 0)
+        self.host.assert_not_called()
+
+    def test_straight_single_host_call_and_partial_receipt(self):
+        self.assertEqual(self.cli("straight", "5000", "--sprint")[0], 0)
+        self.host.assert_called_once()
+        self.assertEqual(self.payload("preview"), [dragon.key("W+SHIFT", 2500)] * 2)
+        self.host.reset_mock()
+        self.host.return_value = subprocess.CompletedProcess([], 0,
+            b'{"ok":true,"mode":"run","released":true,"submitted":2,"completed":2}', b'')
+        self.assertEqual(self.cli("run", "straight", "6000")[1]["error"], "incomplete_receipt")
+        self.host.assert_called_once()
+        self.assertEqual(self.payload("run"), [dragon.key("W", 2000)] * 3)
+
     def test_climb_release_key(self):
         self.assertEqual(self.cli("key", "x")[0], 0)
         self.assertEqual(self.payload("preview"), [dict(keys=["X"], ms=80, dx=0, dy=0,

@@ -70,6 +70,7 @@ except dragon.DragonError as exc:
 | `dragon.click("left", ms=80)`、`dragon.wheel(-1)` | 单击或按住后释放、向下滚一格 |
 | `dragon.alt_click(-400, -200, ms=1000)` | 按住左 Alt、移动、核对后左击并释放 |
 | `dragon.dialogue(3)` | **步骤列表**。允许 1–6 次 F，每次 80 毫秒，除最后一次外间隔 420 毫秒。直接传给 `execute` |
+| `dragon.straight(5000, sprint=True)` | 前进步骤列表，默认只按 W。传入 `sprint=True` 加 Shift。一次传给 `execute` |
 | `dragon.execute(steps, mode="preview")` | 模式可选 `preview`、`plan`、`run`。返回回执字典 |
 | `dragon.status()`、`dragon.open_game()`、`dragon.probe()`、`dragon.stop()` | 独立命令，不放入动作批次 |
 
@@ -77,7 +78,9 @@ except dragon.DragonError as exc:
 
 ## 命令行与批次
 
-`dragon.py` 支持 `key`、`move`、`click`、`wheel`、`alt-click`、`dialogue` 和 `batch`。`controller.py` 还提供游戏动作别名，如 `interact` 表示 F、`forward 600` 表示 W 持续 600 毫秒。两个 Python 入口省略动作模式时均默认预览。独立命令直接跟在脚本名后。技能用法见 [SKILL.md](../skills/genshin-dragon/SKILL.md)。
+直路上，`controller.py preview forward 5000` 和 `controller.py preview sprint 5000` 分别预演普通前进和冲刺。SDK 等价调用是 `dragon.py preview straight 5000` 和 `dragon.py preview straight 5000 --sprint`。总按键时长 20–6000 毫秒。按每步最多 2500 毫秒取最少步数，均分到 1–3 步。五秒用两步，六秒用三步。步骤之间没有额外等待，仍会松键并核对回执，实际耗时包含通信开销。保持原有固件和单步限制。侧移、后退和通用 `key` 仍限单步。
+
+`dragon.py` 支持 `key`、`move`、`click`、`wheel`、`alt-click`、`dialogue`、`straight` 和 `batch`。`controller.py` 还提供游戏动作别名，如 `interact` 表示 F、`forward 600` 表示 W 持续 600 毫秒。两个 Python 入口省略动作模式时均默认预览。独立命令直接跟在脚本名后。技能用法见 [SKILL.md](../skills/genshin-dragon/SKILL.md)。
 
 ```powershell
 $ctl = '.\skills\genshin-dragon\scripts\controller.py'

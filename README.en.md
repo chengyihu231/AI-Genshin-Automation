@@ -1,6 +1,6 @@
 # AI Genshin Automation · AI自动化原神
 
-[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Field notes](docs/field-notes/2026-12-21.md)
+[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2026-12-25.md)
 
 A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.** The project provides no AI model, screen capture service or unattended game loop.
 
@@ -73,6 +73,8 @@ $env:GENSHIN_GAME_DIR = Read-Host 'Absolute local game directory'
 Before live input, verify permission, the current scene, an idle board and `game_foreground=true`. Actions default to `preview`. Only explicit `run` sends the requested actions. A foreground terminal will normally cause live requests to fail. The host does not steal focus. Hold **F12** to stop a batch or run `.\DragonLink\DragonLink.exe stop` from a separate process. If release cannot be confirmed, stop sending actions and disconnect the board if needed. Delivered events cannot be undone.
 
 ## 4. Field notes and limits
+
+[Dec 25 · Movement and combat in the garden](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
 
 - The first edition includes 31 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
 - [Checkpoints](skills/genshin-dragon/references/checkpoints.md) maintain a ten-second schedule and request a fresh observation after release. Blocked calls can miss ticks. Resume from the current screen. Nothing runs after the session ends.

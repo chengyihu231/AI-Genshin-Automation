@@ -42,6 +42,16 @@ class TestSkill(unittest.TestCase):
         for slot in "1234":
             self.assertEqual(translate(["plan","slot",slot]), ["plan","key",slot])
 
+    def test_long_forward_only(self):
+        self.assertEqual(translate(["forward", "2500"]), ["preview", "key", "W", "--ms", "2500"])
+        self.assertEqual(translate(["forward", "2501"]), ["preview", "straight", "2501"])
+        self.assertEqual(translate(["plan", "sprint", "5000"]), ["plan", "straight", "5000", "--sprint"])
+        self.assertEqual(translate(["run", "forward", "6000"]), ["run", "straight", "6000"])
+        for action in ("left", "right", "back", "forward", "sprint"):
+            for value in ("19", "6001" if action in ("forward", "sprint") else "2501"):
+                with self.assertRaises(ValueError):
+                    translate(["run", action, value])
+
     def test_observed_controls(self):
         for name, key in (("quests","J"),("pack","B"),("aim","R"),("drop","X")):
             self.assertEqual(translate([name]), ["preview","key",key])

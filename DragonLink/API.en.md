@@ -70,6 +70,7 @@ except dragon.DragonError as exc:
 | `dragon.click("left", ms=80)`, `dragon.wheel(-1)` | Click or hold and release, scroll down one tick |
 | `dragon.alt_click(-400, -200, ms=1000)` | Hold left Alt, move, verify, click left and release |
 | `dragon.dialogue(3)` | A **list of steps**. Allows 1–6 taps of F, 80 ms each with a 420 ms gap except after the final tap. Pass the list directly to `execute` |
+| `dragon.straight(5000, sprint=True)` | Forward steps. Defaults to W. Set `sprint=True` to add Shift. Pass the list to `execute` once. |
 | `dragon.execute(steps, mode="preview")` | Choose `preview`, `plan` or `run`. Returns a receipt dictionary |
 | `dragon.status()`, `dragon.open_game()`, `dragon.probe()`, `dragon.stop()` | Standalone calls outside the action batch |
 
@@ -77,7 +78,9 @@ Wrap individual step dictionaries in a list, for example `dragon.execute([dragon
 
 ## Command line and batches
 
-`dragon.py` supports `key`, `move`, `click`, `wheel`, `alt-click`, `dialogue` and `batch`. `controller.py` adds action names such as `interact` for F and `forward 600` for holding W for 600 ms. Both Python entry points default to preview when the action mode is omitted. Pass standalone commands directly after the script name. See [SKILL.md](../skills/genshin-dragon/SKILL.md) for the skill.
+Use `controller.py preview forward 5000` or `controller.py preview sprint 5000` for a clear straight path. The SDK equivalents are `dragon.py preview straight 5000` and `dragon.py preview straight 5000 --sprint`. Total hold time ranges from 20 to 6000 ms. The SDK distributes it evenly across the minimum number of steps up to 2500 ms each. Five seconds takes two steps, six seconds takes three. The board releases between steps and the host checks each receipt without an added delay. Allow for communication time. No firmware update is necessary. Sideways movement, backing up and generic `key` actions retain the single-step limit.
+
+`dragon.py` supports `key`, `move`, `click`, `wheel`, `alt-click`, `dialogue`, `straight` and `batch`. `controller.py` adds action names such as `interact` for F and `forward 600` for holding W for 600 ms. Both Python entry points default to preview when the action mode is omitted. Pass standalone commands directly after the script name. See [SKILL.md](../skills/genshin-dragon/SKILL.md) for the skill.
 
 ```powershell
 $ctl = '.\skills\genshin-dragon\scripts\controller.py'

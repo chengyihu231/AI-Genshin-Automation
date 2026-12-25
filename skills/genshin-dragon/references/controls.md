@@ -51,6 +51,16 @@ python -B scripts/controller.py preview dialogue 3
 | 切交互 / Select prompt | 滚轮 / wheel | `wheel -1`, `wheel 1` | 下负上正，1–6 格。Negative down, positive up. Verify a single notch first. No middle click. |
 | Alt 点击 / Alt click | 左 Alt / left Alt | `alt-click -400 -200 --ms 1000` | 专用手势，实战待验证。Dedicated gesture, pending in-game testing. Use only with a verified start, target and one-to-one mapping. |
 
+## 长直路 · Longer straight runs
+
+先对准路面。只在视野清楚、平坦无障碍、体力足够且目标稳定时合并。按剩余距离和可见直路长度中较短者，扣除停车余量，再除以同角色同模式的实测接近速度。向下取整到毫秒，最多 6000 毫秒。能安全跑满 5 秒时优先用 `sprint 5000`，普通前进用 `forward 5000`。例如 8 米/秒、可走 50 米、预留 10 米，预算为 5 秒。看不清、未测速、转弯、门口、高差、敌人或近目标时先短步核对。
+
+Face the path first. Batch only on open, level ground with enough stamina and a stable objective. Subtract a stopping margin from the smaller of visible clear distance and remaining distance. Divide by measured closing speed for this character and movement mode. Round down to milliseconds and cap at 6000 ms. Prefer a five-second batch where it fits. At 8 m/s, 50 clear metres with 10 m in reserve allow 5 s. Use short steps for uncertain speed, poor visibility, turns, doors, drops, enemies and the final approach.
+
+一次调用内每步仍松键，实际可能短暂停顿。按总时长登记检查步数，20–2500 毫秒为 1 步，2501–5000 为 2 步，5001–6000 为 3 步。等待原调用结束，不重复发。整批完成后立即看新画面，不能盲接下一批。
+
+Keys release between steps, so a brief pause is possible. Register 1 step for 20–2500 ms, 2 for 2501–5000 and 3 for 5001–6000. Wait for the original call without replay. Review a fresh frame after release before issuing another batch.
+
 ## 本机校准 · Local calibration
 
 普通视角水平转镜先测小角度，以小地图扇形变化为准。默认 `TURN_UNITS_PER_90` 为 960，仅来自一套灵敏度。单次 1–90 度，转完再校正。瞄准、菜单和俯仰另测。测速度时以同一目标、角色、直路和移动方式为准。距离减少量除以秒数估算接近速度。转弯、有高差或目标改变时重测。

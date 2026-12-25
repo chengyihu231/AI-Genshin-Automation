@@ -14,6 +14,7 @@ def main():
         "interact": [dragon.key("F", ms=80)],
         "dialogue": dragon.dialogue(3),
         "move": [dragon.key("W+SHIFT", ms=600)],
+        "straight": dragon.straight(5000, sprint=True),
         "select": [dragon.wheel(-1)],
         "aim": [dragon.move(40, -12, ms=150)],
         "click": [dragon.click("left")],

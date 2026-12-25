@@ -18,6 +18,22 @@ try {
     if ($step.ok -ne $true -or $step.mode -ne 'preview' -or $step.submitted -ne 0 -or $step.steps[0].keyboard_hex -ne '0000090000000000') {
         throw 'Unexpected skill receipt'
     }
+    foreach ($action in 'forward','sprint') {
+        $duration = if ($action -eq 'forward') { 6000 } else { 5000 }
+        $count = if ($action -eq 'forward') { 3 } else { 2 }
+        $report = if ($action -eq 'forward') { '00001A0000000000' } else { '02001A0000000000' }
+        $raw = & $Python -B -X utf8 "$PSScriptRoot\skills\genshin-dragon\scripts\controller.py" preview $action $duration
+        if ($LASTEXITCODE -ne 0) { throw "Preview failed for $action" }
+        $batch = $raw | ConvertFrom-Json
+        if ($batch.ok -ne $true -or $batch.mode -ne 'preview' -or $batch.submitted -ne 0 -or $batch.steps.Count -ne $count) {
+            throw "Unexpected batch for $action"
+        }
+        foreach ($part in $batch.steps) {
+            if ($part.keyboard_hex -ne $report -or $part.ms -ne ($duration / $count) -or $part.gap_ms -ne 0) {
+                throw "Unexpected step for $action"
+            }
+        }
+    }
     Write-Output 'Offline checks passed. No live device was tested.'
 } finally {
     $env:DRAGONLINK_HOME = $previous

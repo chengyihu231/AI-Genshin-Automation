@@ -34,6 +34,7 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 | 线索题 / Deduction | `reasoning-clues`, `clue-association` | 分开解读、联想与提交。Verify interpretation, association and submission separately. |
 | 调查与多个交互 / Investigation | `investigate-room`, `interaction-wheel` | 核对计数、高亮和对象。Check progress and highlighted target before F. |
 | 小地图和队伍栏 / Free movement | `quest-tracking`, `quest-route`, `quest-time` | 关闭对白连按，先查终点和新目标。Stop dialogue input and check the objective, even with subtitles. |
+| 平直路段 / Straight path | `sprint-straight` | 按可见安全距离估时，直路优先合并前进，弯前收步。Batch forward steps within the visible safe distance. Shorten the approach before a turn. |
 | 门口、升降梯 / Door or lift | `indoor-levels`, `climb-release` | 确认落点，不抢时机。Avoid timed movement on old frames. |
 | 战斗和治疗 / Combat and healing | `combat-range`, `ganyu-charged`, `qiqi-heal` | 识别目标和队员，核对命中或血量。Verify target, party, actual damage or healing. |
 
