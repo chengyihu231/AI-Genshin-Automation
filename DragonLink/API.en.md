@@ -2,6 +2,8 @@
 
 [中文](API.md) · [Project and setup](../README.md)
 
+[Experimental local combat vision](Combat.md) adds three standalone controller commands. Use `preview combat` offline, `watch` for foreground read-only calibration and `run combat` for an explicitly authorized short burst. Host equivalents are `combat-preview`, `watch` and `combat-run`. Live counts depend on observations and require a separate receipt check.
+
 DragonLink runs locally on Windows. Python submits a finite set of steps to the C# host, which talks to the Pico over USB serial. The board sends USB HID keyboard and mouse reports over the same cable, then acknowledges progress over serial. There is no network service. The board cannot see the screen, monitor a separate keyboard or verify an in-game result.
 
 ## First call
@@ -24,6 +26,7 @@ All three entry points should produce the same one-step preview. Check for `ok=t
 | Command | Effect | What to verify |
 | --- | --- | --- |
 | `preview` | The host validates requests and computes reports offline | Inspect `steps`. No serial access |
+| `watch` | Observe the foreground game without opening a serial port | Expect `vision.shadow=true` and `submitted=0`. Check the [calibration criteria](Combat.md) |
 | `bind` | Host EXE only. Pair the single matching Pico and write a local `board-id.txt` after the handshake | No overwrite, no HID. See the setup instructions |
 | `status` | Connect to the paired board and check foreground state | Require `state="IDLE"`, `game_foreground=true` and a current view of the game before acting |
 | `plan` | The host compares each expected report with the board's interpretation of the batch | No HID. Check new actions even if the reported protocol version matches |
@@ -72,6 +75,8 @@ except dragon.DragonError as exc:
 | `dragon.dialogue(3)` | A **list of steps**. Allows 1–6 taps of F, 80 ms each with a 420 ms gap except after the final tap. Pass the list directly to `execute` |
 | `dragon.straight(5000, sprint=True)` | Forward steps. Defaults to W. Set `sprint=True` to add Shift. Pass the list to `execute` once. |
 | `dragon.execute(steps, mode="preview")` | Choose `preview`, `plan` or `run`. Returns a receipt dictionary |
+| `dragon.watch()` | Read-only observation with simulated decisions and candidate bar counts |
+| `dragon.combat(mode="preview")` | Defaults to offline preview. Explicit `mode="run"` permits 0–8 basic attacks based on fresh observations |
 | `dragon.status()`, `dragon.open_game()`, `dragon.probe()`, `dragon.stop()` | Standalone calls outside the action batch |
 
 Wrap individual step dictionaries in a list, for example `dragon.execute([dragon.wheel(-1)])`. The constructors may raise `ValueError` on invalid input. Host calls have a 20-second timeout. Failures raise `DragonError` with `response` and `returncode`. The SDK never retries automatically.
@@ -118,7 +123,9 @@ An ordinary step that combines a button and movement is a drag. To click a menu 
 
 ## Receipts and failures
 
-For a two-step batch, the key fields of a successful live receipt should look like this.
+**Live combat** requires `ok=true`, `mode="run"`, `vision.shadow=false`, no unconfirmed stop and `vision.decisions=submitted=completed`. Require `released=null` for zero submissions and `true` otherwise. Read-only decisions are hypothetical. See the [combat receipt guide](Combat.md).
+
+**Fixed batches** must match the requested step count. For a two-step batch, the key fields of a successful live receipt should look like this.
 
 ```json
 {"ok":true,"mode":"run","submitted":2,"completed":2,"released":true}

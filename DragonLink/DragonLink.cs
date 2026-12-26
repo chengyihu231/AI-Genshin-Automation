@@ -65,6 +65,7 @@ sealed class Game
     [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr hwnd,ref Point p);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd,out Rect r);
     readonly IntPtr window;
+    public IntPtr Window { get { return window; } }
     readonly uint pid;
     readonly EventWaitHandle cancel;
     public static volatile bool Interrupt;
@@ -99,6 +100,13 @@ sealed class Game
     {
         Rect rect;
         ClientCursor(out rect);
+    }
+    public void CheckCombatPointer()
+    {
+        Rect rect;
+        Point p=ClientCursor(out rect);
+        if(Math.Abs(p.X-rect.Right/2)>rect.Right/16 || Math.Abs(p.Y-rect.Bottom/2)>rect.Bottom/16)
+            throw new OperationCanceledException("COMBAT_CURSOR_NOT_CENTERED");
     }
     Point target;
     Rect aimRect;
@@ -260,8 +268,9 @@ static class DragonLink
         }
         return true;
     }
-    static void Board(string mode,List<Step> steps,Action check,Action pointer,Action<Step,bool> aim=null)
+    static void Board(string mode,List<Step> steps,Action check,Action pointer,Action<Step,bool> aim=null,Game combatGame=null)
     {
+        var setup=Stopwatch.StartNew();
         string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"board-id.txt");
         if(mode=="bind") {
             Bind(path,delegate {
@@ -293,6 +302,12 @@ static class DragonLink
                     result["neutral_hid"]=true;
                 }
                 else if(mode=="status") result["state"]="IDLE";
+                else if(mode=="combat-run") {
+                    result["board_setup_ms"]=setup.ElapsedMilliseconds;
+                    check();
+                    if(setup.ElapsedMilliseconds>3500) throw new TimeoutException("COMBAT_STARTUP_DELAY");
+                    result["vision"]=Combat.Observe(combatGame.Window,check,session);
+                }
                 else session.Execute(steps,mode=="run");
             } finally {
                 if(session.Pending) result["stop_unconfirmed"]=true;
@@ -305,9 +320,16 @@ static class DragonLink
     }
     static void Execute(string mode)
     {
-        if(!new[]{"open","preview","plan","status","probe","run","stop","bind"}.Contains(mode))
-            throw new ArgumentException("Usage: DragonLink.exe open|preview|plan|status|probe|run|stop|bind");
-        result["mode"]=mode;
+        if(mode=="combat-preview") {
+            result["mode"]="preview";
+            result["vision"]=Combat.Preview();
+            return;
+        }
+        bool vision=mode=="watch" || mode=="combat-run";
+        if(vision) ClientCapture.EnableDpiAwareness();
+        if(!vision && !new[]{"open","preview","plan","status","probe","run","stop","bind"}.Contains(mode))
+            throw new ArgumentException("Usage: DragonLink.exe open|preview|plan|status|probe|run|stop|bind|watch|combat-preview|combat-run");
+        result["mode"]=mode=="combat-run"?"run":mode;
         if(mode=="open") { GameLauncher.Open(result); return; }
         var steps=new List<Step>();
         if(mode=="preview" || mode=="plan" || mode=="run") {
@@ -324,7 +346,7 @@ static class DragonLink
                 throw new IOException("BUSY: command rejected, not queued");
             }
             try {
-                if(mode=="run") {
+                if(mode=="run" || vision) {
                     using(var ack=new EventWaitHandle(false,EventResetMode.ManualReset,AckName))
                     using(var idle=new EventWaitHandle(false,EventResetMode.ManualReset,IdleName))
                     using(var stop=new EventWaitHandle(false,EventResetMode.ManualReset,StopName)) {
@@ -333,8 +355,13 @@ static class DragonLink
                         try {
                             var game=new Game(stop);
                             game.Check();
-                            using(var monitor=new Timer(game.Monitor,null,0,12))
-                                Board(mode,steps,game.Check,game.CheckPointer,game.CheckAim);
+                            using(var monitor=new Timer(game.Monitor,null,0,12)) {
+                                if(mode=="watch")
+                                    result["vision"]=Combat.Observe(game.Window,game.Check,null);
+                                else if(mode=="combat-run")
+                                    Board(mode,steps,game.Check,game.CheckCombatPointer,null,game);
+                                else Board(mode,steps,game.Check,game.CheckPointer,game.CheckAim);
+                            }
                         } finally {
                             if(true.Equals(result["released"])) ack.Set();
                             else if(!result.ContainsKey("stop_unconfirmed") && (int)result["submitted"]==0)

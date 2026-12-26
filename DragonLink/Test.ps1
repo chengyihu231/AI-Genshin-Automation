@@ -7,7 +7,16 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
     & $tests
     if ($LASTEXITCODE -ne 0) { throw 'Host test failed' }
-    & $compiler /nologo /codepage:65001 /main:LaunchTests /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Runtime.Serialization.dll /r:System.Xml.Linq.dll "/out:$tests" "$PSScriptRoot\DragonLink.cs" "$PSScriptRoot\Session.cs" "$PSScriptRoot\Step.cs" "$PSScriptRoot\tests\LaunchTests.cs"
+    & $compiler /nologo /optimize+ /codepage:65001 "/out:$tests" "$PSScriptRoot\Hud.cs" "$PSScriptRoot\tests\HudTests.cs"
+    if ($LASTEXITCODE -ne 0) { throw 'HUD test compilation failed' }
+    & $tests
+    if ($LASTEXITCODE -ne 0) { throw 'HUD tests failed' }
+    $vision = @("$PSScriptRoot\Hud.cs","$PSScriptRoot\Combat.cs","$PSScriptRoot\ClientCapture.cs")
+    & $compiler /nologo /codepage:65001 /main:CombatTests /r:System.Web.Extensions.dll /r:System.Runtime.Serialization.dll /r:System.Xml.Linq.dll "/out:$tests" @vision "$PSScriptRoot\Session.cs" "$PSScriptRoot\Step.cs" "$PSScriptRoot\tests\CombatTests.cs"
+    if ($LASTEXITCODE -ne 0) { throw 'Combat test compilation failed' }
+    & $tests
+    if ($LASTEXITCODE -ne 0) { throw 'Combat tests failed' }
+    & $compiler /nologo /codepage:65001 /main:LaunchTests /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Runtime.Serialization.dll /r:System.Xml.Linq.dll "/out:$tests" @vision "$PSScriptRoot\DragonLink.cs" "$PSScriptRoot\Session.cs" "$PSScriptRoot\Step.cs" "$PSScriptRoot\tests\LaunchTests.cs"
     if ($LASTEXITCODE -ne 0) { throw 'Launcher test compilation failed' }
     & $tests
     if ($LASTEXITCODE -ne 0) { throw 'Launcher tests failed' }

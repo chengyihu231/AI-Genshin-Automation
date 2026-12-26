@@ -160,6 +160,40 @@ def stop():
     return _host("stop")
 
 
+def _vision(command, mode):
+    # Local decisions can produce zero taps. Never assume a fixed batch size.
+    result = _host(command)
+    count = result.get("submitted")
+    completed = result.get("completed")
+    vision = result.get("vision")
+    if (result.get("ok") is not True or result.get("mode") != mode
+            or type(count) is not int or type(completed) is not int
+            or count != completed or not 0 <= count <= (8 if mode == "run" else 0)
+            or result.get("released", _ABSENT) is not (True if count else None)
+            or result.get("stop_unconfirmed", False) is not False
+            or not isinstance(vision, dict) or not isinstance(vision.get("reason"), str)
+            or not vision["reason"].strip()
+            or (mode == "run" and (vision.get("shadow") is not False
+                or type(vision.get("decisions")) is not int or vision["decisions"] != count))
+            or (mode == "watch" and vision.get("shadow") is not True)
+            or (mode == "preview" and vision["reason"] != "offline_preview")):
+        raise DragonError({"ok": False, "error": "incomplete_receipt", "state": "unknown",
+                           "receipt": result})
+    return result
+
+
+def watch():
+    """Observe the foreground game's HUD for up to four seconds, without a board."""
+    return _vision("watch", "watch")
+
+
+def combat(*, mode="preview"):
+    """Preview offline by default. Explicit run allows up to eight guarded attacks."""
+    if mode not in ("preview", "run"):
+        raise ValueError("combat supports preview or run only")
+    return _vision("combat-" + mode, mode)
+
+
 def execute(steps, *, mode="preview"):
     """Return the host receipt or raise DragonError. Only mode='run' requests input."""
     if mode not in _MODES:
@@ -203,9 +237,11 @@ def _cli(argv):
         return probe()
     elif argv == ["stop"]:
         return stop()
+    elif argv == ["watch"]:
+        return watch()
     parser = _Parser(
         prog="dragon.py [preview|plan|run]", allow_abbrev=False,
-        description="Default preview. Standalone commands: dragon.py status, dragon.py open, dragon.py probe, dragon.py stop.",
+        description="Default preview. Standalone commands: status, open, probe, stop, watch.",
     )
     commands = parser.add_subparsers(dest="action", required=True)
     press = commands.add_parser("key", allow_abbrev=False)
@@ -230,8 +266,11 @@ def _cli(argv):
     travel.add_argument("ms", type=int)
     travel.add_argument("--sprint", action="store_true")
     commands.add_parser("batch").add_argument("file", help="UTF-8 JSON file, or - for stdin")
+    commands.add_parser("combat", help="Offline preview or explicit run only")
     args = vars(parser.parse_args(argv))
     action = args.pop("action")
+    if action == "combat":
+        return combat(mode=mode)
     if action == "batch":
         source = args["file"]
         raw = sys.stdin.buffer.read() if source == "-" else Path(source).read_bytes()

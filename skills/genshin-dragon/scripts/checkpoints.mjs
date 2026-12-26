@@ -70,13 +70,36 @@ export function createCheckpoints({
     }
   }
 
-  // These two methods record only the boundary of a separate controller call.
-  function begin(count = 1) {
+  // Only record the boundary of a separate controller call.
+  function register(count) {
     if (stopped || busy || pending || !fresh || !delay()) throw Error('Fresh view required');
-    if (!Number.isInteger(count) || count < 1 || count > 12) throw Error('Invalid step count');
     fresh = false;
     pending = { id: ++generation, count };
     return pending.id;
+  }
+
+  function begin(count = 1) {
+    if (!Number.isInteger(count) || count < 1 || count > 12) throw Error('Invalid step count');
+    return register(count);
+  }
+
+  function beginCombat() {
+    if (arguments.length) throw Error('Combat count is determined locally');
+    return register(null);
+  }
+
+  function matches(receipt) {
+    if (receipt?.ok !== true || receipt.mode !== 'run' ||
+        (receipt.stop_unconfirmed !== undefined && receipt.stop_unconfirmed !== false)) return false;
+    if (pending.count !== null) {
+      return receipt.vision === undefined && receipt.released === true &&
+        receipt.submitted === pending.count && receipt.completed === pending.count;
+    }
+    const {vision, submitted, completed, released} = receipt;
+    return vision?.shadow === false && typeof vision.reason === 'string' && !!vision.reason.trim() &&
+      Number.isInteger(submitted) && submitted >= 0 && submitted <= 8 &&
+      vision.decisions === submitted && completed === submitted &&
+      released === (submitted === 0 ? null : true);
   }
 
   function finish(id, receipt) {
@@ -84,9 +107,7 @@ export function createCheckpoints({
       try { receipt = JSON.parse(receipt) }
       catch { receipt = null }
     }
-    if (!pending || pending.id !== id || receipt?.ok !== true ||
-        receipt.mode !== 'run' || receipt.released !== true || receipt.stop_unconfirmed ||
-        receipt.submitted !== pending.count || receipt.completed !== pending.count) {
+    if (!pending || pending.id !== id || !matches(receipt)) {
       stop();
       throw Error('Unconfirmed action. Do not resend.');
     }
@@ -97,5 +118,5 @@ export function createCheckpoints({
     return stopped ? 'stopped' : 'recheck';
   }
 
-  return { check, begin, finish, stop };
+  return { check, begin, beginCombat, finish, stop };
 }

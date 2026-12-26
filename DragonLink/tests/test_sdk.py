@@ -136,6 +136,64 @@ class TestSdk(unittest.TestCase):
             self.assertEqual(self.host.call_args.args[0][-1], cmd)
             self.assertIsNone(self.host.call_args.kwargs["input"])
 
+    def test_vision_modes(self):
+        for args, command, mode, count in (
+                (["watch"], "watch", "watch", 0),
+                (["combat"], "combat-preview", "preview", 0),
+                (["preview", "combat"], "combat-preview", "preview", 0),
+                (["run", "combat"], "combat-run", "run", 0),
+                (["run", "combat"], "combat-run", "run", 8)):
+            receipt = dict(ok=True, mode=mode, submitted=count, completed=count,
+                           released=True if count else None,
+                           vision={"reason": "offline_preview" if mode=="preview" else "time_limit",
+                                   "decisions": count, "shadow": mode=="watch"})
+            self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
+            self.host.reset_mock()
+            self.assertEqual(self.cli(*args), (0, receipt))
+            self.host.assert_called_once()
+            self.assertEqual(self.host.call_args.args[0], [str(dragon._EXE), command])
+            self.assertIsNone(self.host.call_args.kwargs["input"])
+            self.assertEqual(self.host.call_args.kwargs["stdin"], subprocess.DEVNULL)
+            if args == ["combat"]:
+                self.assertEqual(dragon.combat(), receipt)
+                self.assertEqual(self.host.call_args.args[0][-1], "combat-preview")
+
+    def test_invalid_vision_mode_never_contacts_host(self):
+        for args in (["run", "watch"], ["plan", "watch"], ["preview", "watch"],
+                     ["watch", "run"], ["plan", "combat"], ["combat", "run"],
+                     ["run", "combat", "8"], ["run", "combat", "--ms", "20"],
+                     ["combat-run"], ["run", "combat-preview"]):
+            self.assertEqual(self.cli(*args)[1]["error"], "invalid_request")
+        for mode in ("plan", "watch", "combat-run", "", True, None):
+            with self.assertRaises(ValueError):
+                dragon.combat(mode=mode)
+        self.host.assert_not_called()
+
+    def test_vision_unknown_results_never_replayed(self):
+        base = dict(ok=True, mode="run", submitted=1, completed=1, released=True,
+                    vision={"reason": "time_limit", "shadow": False, "decisions": 1})
+        for change in ({"submitted": True}, {"completed": 1.0}, {"completed": 0},
+                       {"submitted": 9, "completed": 9}, {"submitted": -1, "completed": -1},
+                       {"mode": "watch"}, {"released": False}, {"released": 1},
+                       {"stop_unconfirmed": True}, {"vision": None}, {"vision": {}},
+                       {"vision": {"reason": 123}}, {"vision": {"reason": " "}},
+                       {"vision": {"reason": "time_limit", "shadow": True, "decisions": 1}},
+                       {"vision": {"reason": "time_limit", "shadow": False, "decisions": 0}},
+                       {"submitted": 0, "completed": 0, "released": True}):
+            self.host.reset_mock()
+            raw = json.dumps({**base, **change}).encode()
+            self.host.return_value = subprocess.CompletedProcess([], 0, raw, b"")
+            self.assertEqual(self.cli("run", "combat")[1]["error"], "incomplete_receipt")
+            self.host.assert_called_once()
+        for mode, action in (("preview", dragon.combat), ("watch", dragon.watch)):
+            for receipt in (dict(base, mode=mode),
+                            dict(ok=True, mode=mode, submitted=0, completed=0, vision=base["vision"])):
+                self.host.reset_mock()
+                self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
+                with self.assertRaises(dragon.DragonError):
+                    action()
+                self.host.assert_called_once()
+
     def test_open_alone(self):
         self.assertEqual(dragon.open_game(), {"ok": True})
         self.host.assert_called_once()

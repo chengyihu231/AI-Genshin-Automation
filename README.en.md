@@ -1,8 +1,8 @@
 # AI Genshin Automation · AI自动化原神
 
-[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2026-12-25.md)
+[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2026-12-26.md)
 
-A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.** The project provides no AI model, screen capture service or unattended game loop.
+A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.** Optional [local combat vision](DragonLink/Combat.md) reads the foreground game on demand. Calibrate in read-only mode first. The project includes no AI model or resident service.
 
 ```mermaid
 flowchart LR
@@ -74,9 +74,10 @@ Before live input, verify permission, the current scene, an idle board and `game
 
 ## 4. Field notes and limits
 
-[Dec 25 · The secret garden, Four-Leaf Sigils and Hotel Debord](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
+[Dec 26 · Vision tests, spot the difference and the gem shop](docs/field-notes/2026-12-26.md) · [Dec 25 · The secret garden, Four-Leaf Sigils and Hotel Debord](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
 
-- The catalog includes 34 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
+- The catalog includes 37 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
+- Local combat vision was checked in a quiet scene and near a Cryo Slime. The live attempt stopped with an off-center target and sent no attacks. Time to a confirmed hit remains unmeasured.
 - [Checkpoints](skills/genshin-dragon/references/checkpoints.md) maintain a ten-second schedule and request a fresh observation after release. Blocked calls can miss ticks. Resume from the current screen. Nothing runs after the session ends.
 - The public pairing flow and launch configuration have been tested offline. End-to-end operation on another physical setup is still unverified. Stop on focus loss, an unknown UI or an uncertain receipt.
 - Use only where authorized and check the applicable game and platform rules. Automation may put an account at risk. This independent project includes no game client, assets, accounts or protection bypass.

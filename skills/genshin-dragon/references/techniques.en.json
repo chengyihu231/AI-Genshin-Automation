@@ -665,6 +665,120 @@
         "status": "tested",
         "evidence": "A hidden door and the correct adjoining room were located. A player handled the lift. At Hotel Debord, the distance rose from 12 to 22 m during the ascent before the upstairs scene triggered."
       }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 2,
+      "skill": {
+        "id": "glide-descent",
+        "topic": "Exploration",
+        "title": "Deploy the glider after leaving the ground",
+        "when": "Approaching a drop or already airborne with a visible landing.",
+        "steps": [
+          "Check stamina, terrain and the launch edge first. If a post or railing obstructs takeoff, reposition on solid ground. If the view arrives too late to check takeoff, choose a safer route.",
+          "If the wings are closed, tap Space once. Steer toward a visible safe landing and watch stamina and environmental hazards.",
+          "Check footing, HP and remaining distance on a new frame. A board acknowledgement alone cannot confirm deployment."
+        ],
+        "verify": "Look for deployed wings and the glide animation. Verify landing separately.",
+        "stop": "Do not press Space again with wings open. Prioritize a nearby landing if stamina or conditions worsen.",
+        "status": "tested",
+        "evidence": "Wings opened over snow. Sheer Cold was still dangerous. A cliff attempt ended in a fall and revival. A later crossing reached the shop at full HP from beside a post. The landing was confirmed, with no universal timing established."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 2,
+      "skill": {
+        "id": "quest-time",
+        "topic": "Navigation",
+        "title": "Set the correct quest day and time window",
+        "when": "The active stage explicitly requires waiting until a given day and time.",
+        "steps": [
+          "Check the current stage and required day. Use V once when prompted and confirm the clock opened. If it only shows guidance, use the visible Paimon clock entry.",
+          "If the clock already shows the requested day offset and a valid time, keep the proposed setting. Check the offset even when the displayed hour is familiar.",
+          "Set the day and a time within the window. Check the preview, confirm once and wait. Read the next objective or first reply."
+        ],
+        "verify": "The waiting instruction changes to a concrete action.",
+        "stop": "Do not advance repeatedly if the goal is unclear or unchanged.",
+        "status": "tested",
+        "evidence": "A next-day window of 07:00 to 11:00 accepted 07:01. Other quests may differ. In the gift quest the clock already showed a two-day advance. A single confirmation unlocked the jewelry pickup."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 2,
+      "skill": {
+        "id": "map-overlap",
+        "topic": "Navigation",
+        "title": "Distinguish a quest from an overlapping waypoint",
+        "when": "Selecting a marker brings up several locations.",
+        "steps": [
+          "Choose the diamond entry for quest details or the location with a teleport action for travel. Read the labels rather than relying on row order.",
+          "A tribe’s Obsidian Totem Pole may offer teleportation. Confirm the tribe and the Teleport button, then read the remaining distance and elevation after arrival.",
+          "Keep an already tracked quest unchanged. Use Esc one layer at a time."
+        ],
+        "verify": "Confirm tracking in the quest details or the teleport button in the location panel. Recheck distance after travel.",
+        "stop": "Stop pressing Esc when free movement returns. Confirm the destination before travel.",
+        "status": "tested",
+        "evidence": "Overlapping entries led to different quest and location panels. Selecting the Children of Echoes totem instead of the overlapping quest reduced the distance to the shop from 534 m to 58 m. The shop was still below."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "spot-differences",
+        "topic": "Puzzles",
+        "title": "Compare hidden details, orientation and poses",
+        "when": "A spot-the-difference challenge shows two views and a progress counter.",
+        "steps": [
+          "Read this round’s counter. Match landmarks, then compare people and props for count, position, orientation and pose.",
+          "Rotate the view to check behind objects, under tables and at the edges. Select one confirmed difference and wait for a marker or count change. Use a permitted free hint if needed.",
+          "At the results screen, look for a next-challenge button. Continue only if requested and read the new scene and counter from scratch."
+        ],
+        "verify": "Confirm each find on screen. Check the final clear screen for any remaining challenge.",
+        "stop": "Change angle if uncertain or if the counter stalls. Ask before using a paid or consumable hint. Follow-up dialogue needs to be in scope.",
+        "status": "tested",
+        "evidence": "Five rounds each reached 7/7. The player helped advance between rounds. Examples included rotated cards under a table, a reversed food cart and a relocated tracked robot. The last two rounds used in-game hints."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "search-area",
+        "topic": "Exploration",
+        "title": "Check quest progress at each sparkle in a search area",
+        "when": "The minimap shows a search circle with several glints or changes in elevation.",
+        "steps": [
+          "Read the requested items and check the circle. From stable ground, scan the bank, canopy and upper ledges separately.",
+          "Read the prompt before interacting. Check the item name and objective after each inspection, then rule out places already checked.",
+          "Pause on player takeover. On handback, read the current objective and go to the recipient if the items are ready."
+        ],
+        "verify": "Check for a tick, an increased count or a hand-in objective. A pickup banner alone is insufficient.",
+        "stop": "Stop if the view, landing or control handoff is uncertain or stamina is low. Check elsewhere if a pickup leaves the search unchanged.",
+        "status": "tested",
+        "evidence": "In the gift quest, a damaged parcel by the river did not finish the search. The player helped recover the items. Hand-in unlocked the wait stage. The two distant glints were not independently verified."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "combat-observation",
+        "topic": "Combat",
+        "title": "Separate vision timing, simulated taps and live receipts",
+        "when": "An authorized local vision test has a visible foreground 16:9 game client with the default HUD and four party members.",
+        "steps": [
+          "Observe an empty scene read-only. Verify HP, active slot and some valid HUD frames. Require zero frames with candidate bars, zero simulated taps and zero submissions. Check for changing frames during visible motion.",
+          "Face one nearby enemy in read-only mode. Compare candidate count and position with the scene. Keep capture plus analysis, first simulated decision and board setup times separate.",
+          "Live input needs explicit authorization and a fresh range check. Compare decisions, submissions and completions. Require confirmed release for positive counts. Never replay zero taps. Check hits in the game."
+        ],
+        "verify": "Read-only submissions stay at zero. A positive live receipt verifies input. Check damage or a corresponding HP change separately.",
+        "stop": "Stop for false bars in a quiet scene, stale frames, an off-center target, lost focus or takeover. Recalibrate after party or display changes.",
+        "status": "tested",
+        "evidence": "A calibrated quiet sample had 77 frames and no bars or simulated taps. The Cryo Slime observation took 68 ms to the first simulated decision. A separate live attempt stopped off center with zero submissions. Hit latency remains unknown."
+      }
     }
   ]
 }

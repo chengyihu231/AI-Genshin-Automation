@@ -27,3 +27,9 @@ node --input-type=module -e "import {createCheckpoints} from './scripts/checkpoi
 5. `lateMs` 记录迟到毫秒，`skippedTicks` 为漏过的整周期数。只补看当前现场，漏掉的动作不补按。撤回授权、未知结果、异常、失焦或任务到点时调用 `watch.stop()`。设备急停另行执行。
 
    Lateness and missed full periods are diagnostic. Never replay missed actions. Stop the clock on withdrawal, error, uncertain result, lost focus or task completion. **Stopping the clock does not release a device.** Use the [independent stop command](controls.md) for active input.
+
+## 短时战斗 · Bounded combat
+
+仅在获准实战且已核对最新画面时，为一次 `run combat` 调用登记 `const ticket = watch.beginCombat()`。控制器返回后用 `watch.finish(ticket, receipt)` 核对本地决策、提交和完成次数一致（0–8 次）。零次时松键字段应为 `null`，否则应为 `true`。即使零次也要重看画面，不自动重试。固定步数仍用 `begin(stepCount)`。控制器的只读 `watch` 无需登记。
+
+After authorization and a fresh review, register one `run combat` with `watch.beginCombat()`. Pass the returned ticket and the controller receipt to `watch.finish(ticket, receipt)`. Decisions, submissions and completions must match (0–8), with `released` equal to `null` for zero taps and `true` otherwise. Always check a fresh frame afterward, even for zero taps. Never retry automatically. Use `begin(stepCount)` for fixed batches. The read-only `watch` command needs no ticket.

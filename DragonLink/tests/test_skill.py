@@ -42,6 +42,17 @@ class TestSkill(unittest.TestCase):
         for slot in "1234":
             self.assertEqual(translate(["plan","slot",slot]), ["plan","key",slot])
 
+    def test_watch_and_bounded_combat(self):
+        self.assertEqual(translate(["watch"]), ["watch"])
+        self.assertEqual(translate(["combat"]), ["preview", "combat"])
+        for mode in ("preview", "run"):
+            self.assertEqual(translate([mode, "combat"]), [mode, "combat"])
+        for args in (["plan", "combat"], ["run", "combat", "8"], ["combat", "run"],
+                     ["combat-run"], ["watch", "run"], ["watch", "attack"],
+                     ["preview", "watch"], ["plan", "watch"], ["run", "watch"]):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                translate(args)
+
     def test_long_forward_only(self):
         self.assertEqual(translate(["forward", "2500"]), ["preview", "key", "W", "--ms", "2500"])
         self.assertEqual(translate(["forward", "2501"]), ["preview", "straight", "2501"])

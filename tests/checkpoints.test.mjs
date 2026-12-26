@@ -12,6 +12,53 @@ function example() {
   return {watch,inc,read,at};
 }
 const good={mode:'run',ok:true,submitted:1,completed:1,released:true};
+function combat(count) {
+  return {...good, submitted:count, completed:count, released:count===0 ? null : true,
+    vision:{shadow:false,reason:'time_limit',decisions:count}};
+}
+test('combat permits zero through eight verified taps and always requires a new frame',async()=>{
+  const {watch,read,inc,at}=example();
+  assert.throws(()=>watch.beginCombat());
+  for(const count of [0,1,8]) {
+    assert.equal((await watch.check(read)).state,'review');
+    assert.throws(()=>watch.begin(null));
+    assert.throws(()=>watch.beginCombat(count));
+    const ticket=watch.beginCombat();
+    assert.throws(()=>watch.beginCombat());
+    assert.throws(()=>watch.begin());
+    inc(4000);
+    assert.equal(watch.finish(ticket,JSON.stringify(combat(count))),'recheck');
+    assert.throws(()=>watch.beginCombat());
+    assert.throws(()=>watch.begin());
+  }
+  await watch.check(read);
+  assert.deepEqual(at,[0,4000,8000,10000,14000]);
+});
+test('combat rejects mismatched receipts and never rearms after an error',async()=>{
+  const valid=combat(1);
+  for(const receipt of [
+    null,'timeout',good,combat(-1),combat(1.1),combat(9),combat('1'),
+    {...combat(0),released:true},{...combat(0),released:undefined},
+    {...valid,released:null},{...valid,completed:0},{...valid,ok:false},
+    {...valid,mode:'watch'},{...valid,mode:'preview'},{...valid,stop_unconfirmed:true},
+    ...[{shadow:true},{shadow:undefined},{reason:' '},{reason:0},{decisions:2}]
+      .map(patch=>({...valid,vision:{...valid.vision,...patch}}))
+  ]) {
+    const {watch,read}=example();
+    await watch.check(read);
+    const id=watch.beginCombat();
+    assert.throws(()=>watch.finish(id,receipt));
+    assert.equal((await watch.check(read)).state,'stopped');
+    assert.throws(()=>watch.beginCombat());
+  }
+});
+test('fixed count tickets do not accept combat receipts even at the same count',async()=>{
+  const {watch,read}=example();
+  await watch.check(read);
+  const id=watch.begin(1);
+  assert.throws(()=>watch.finish(id,combat(1)));
+  assert.equal((await watch.check(read)).state,'stopped');
+});
 test('fixed schedule across scenes, early read, late read and multiple missed ticks',async()=>{
   const {watch,inc,read,at}=example();
   await watch.check(read);

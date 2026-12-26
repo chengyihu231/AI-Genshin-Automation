@@ -33,6 +33,9 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 | 普通对白 / Dialogue | `dialogue-choice`, `dialogue-advance` | 回复框优先于播放状态。Check for choices even during autoplay. |
 | 线索题 / Deduction | `reasoning-clues`, `clue-association` | 分开解读、联想与提交。Verify interpretation, association and submission separately. |
 | 调查与多个交互 / Investigation | `investigate-room`, `interaction-wheel` | 核对计数、高亮和对象。Check progress and highlighted target before F. |
+| 搜索圈 / Search area | `search-area`, `glide-descent` | 分层查光点，核对任务进度和着陆。Check glints at different heights, verify progress and confirm landing. |
+| 找不同 / Spot the difference | `spot-differences` | 比朝向和遮挡，逐处核对计数。Compare orientation and occluded details. Check each find. |
+| 重叠标记 / Overlapping markers | `map-overlap` | 传送前核对地点和按钮。Verify the destination and teleport action. |
 | 小地图和队伍栏 / Free movement | `quest-tracking`, `quest-route`, `quest-time` | 关闭对白连按，先查终点和新目标。Stop dialogue input and check the objective, even with subtitles. |
 | 平直路段 / Straight path | `sprint-straight` | 按可见安全距离估时，直路优先合并前进，弯前收步。Batch forward steps within the visible safe distance. Shorten the approach before a turn. |
 | 门口、升降梯 / Door or lift | `indoor-levels`, `climb-release` | 确认落点，不抢时机。Avoid timed movement on old frames. |
@@ -40,5 +43,6 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 | 花圃黄球 / Garden orb | `garden-orb` | 从球后方小步推，看位移再调整。Push from behind and check movement after each step. |
 | 宝箱 / Chests | `chest-occlusion` | 转镜排查遮挡，分清开箱和离开秘境。Check behind the character and distinguish opening a chest from leaving the domain. |
 | 战斗和治疗 / Combat and healing | `combat-range`, `ganyu-charged`, `qiqi-heal` | 识别目标和队员，核对命中或血量。Verify target, party, actual damage or healing. |
+| 战斗观察 / Combat vision | `combat-observation`, [说明 / Guide](references/controls.md#combat) | 先只读校准。仅在授权试验中使用。Calibrate read-only before an explicitly authorized test. |
 
 查全表用 `python scripts/techniques.py list`。For all IDs, use `python scripts/techniques.py --lang en list`.

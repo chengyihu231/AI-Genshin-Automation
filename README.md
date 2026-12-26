@@ -1,8 +1,8 @@
 # AI自动化原神 · AI Genshin Automation
 
-[English quick start](README.en.md) · [中文 API](DragonLink/API.md) · [English API](DragonLink/API.en.md) · [双语技能](skills/genshin-dragon/SKILL.md) · [最新复盘](docs/field-notes/2026-12-25.md)
+[English quick start](README.en.md) · [中文 API](DragonLink/API.md) · [English API](DragonLink/API.en.md) · [双语技能](skills/genshin-dragon/SKILL.md) · [最新复盘](docs/field-notes/2026-12-26.md)
 
-用一块 **Raspberry Pi Pico（RP2040）**，让能看画面的助手按玩家授权操作《原神》PC 版。你可以单独查技巧、离线预演按键，也可以在自己的 Windows 电脑上调用 Python API。仓库包含技能、板端源码、Windows 主机、测试和示例。**你需要另备能观察画面和调用本地程序的助手**。程序本身不含 AI 模型、读屏服务或无人值守的游戏循环。
+用一块 **Raspberry Pi Pico（RP2040）**，让能看画面的助手按玩家授权操作《原神》PC 版。你可以单独查技巧、离线预演按键，也可以在自己的 Windows 电脑上调用 Python API。仓库包含技能、板端源码、Windows 主机、测试和示例。**你需要另备能观察画面和调用本地程序的助手**。可选的[本地战斗观察](DragonLink/Combat.md)按需读取前台游戏画面，先只读校准。程序不含 AI 模型或常驻服务。
 
 ```mermaid
 flowchart LR
@@ -74,9 +74,10 @@ $env:GENSHIN_GAME_DIR = Read-Host '请输入本机游戏目录的完整路径'
 
 ## 4. 现场经验与边界
 
-[12 月 25 日 · 秘密花圃、四叶印与饭店赴约](docs/field-notes/2026-12-25.md) · [12 月 21 日 · 旅馆调查](docs/field-notes/2026-12-21.md)
+[12 月 26 日 · 视觉实测、找不同与宝石铺](docs/field-notes/2026-12-26.md) · [12 月 25 日 · 秘密花圃、四叶印与饭店赴约](docs/field-notes/2026-12-25.md) · [12 月 21 日 · 旅馆调查](docs/field-notes/2026-12-21.md)
 
-- 现有 34 条双语技巧。查 [中文库](skills/genshin-dragon/references/techniques.json)、[英文库](skills/genshin-dragon/references/techniques.en.json) 或 [学习接口](skills/genshin-dragon/references/learning.md)。按本机设置重新核对键位和灵敏度。
+- 现有 37 条双语技巧。查 [中文库](skills/genshin-dragon/references/techniques.json)、[英文库](skills/genshin-dragon/references/techniques.en.json) 或 [学习接口](skills/genshin-dragon/references/learning.md)。按本机设置重新核对键位和灵敏度。
+- 本地战斗观察已在无怪和冰史莱姆场景中校准。实战尝试因目标偏离中心而停止，没有发出攻击，尚未测到实际命中延迟。
 - [检查工具](skills/genshin-dragon/references/checkpoints.md) 维护十秒节奏，回执后再观察。长时间阻塞可能漏检，恢复时只看新画面。它不在会话结束后后台运行。
 - 公开版的首次绑定和可配置启动已做离线测试，尚未在另一台实体电脑上完整验证。遇到失焦、未知界面或回执异常时停手核对。
 - 仅在获准环境使用，自行核对游戏与平台规则。使用自动化可能带来账号风险。本项目与游戏方无隶属关系，不含游戏客户端、素材、账号或绕过保护的功能。

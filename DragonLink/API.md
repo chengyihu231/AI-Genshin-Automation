@@ -2,6 +2,8 @@
 
 [English](API.en.md) · [项目与安装说明](../README.md)
 
+[本地战斗观察（实验）](Combat.md)新增三个独立入口。控制器 `preview combat` 为离线预演，`watch` 为前台只读校准，`run combat` 为显式授权的短时普攻。主机对应 `combat-preview`、`watch`、`combat-run`。实际步数由画面决定，不能用固定批次回执处理。
+
 程序运行在 Windows 本机。Python 把有限步数的请求交给 C# 主机，主机通过 USB 串口与 Pico 通信。板子通过同一根数据线向系统发送 USB HID 键鼠报告，再通过串口确认进度。项目不开放网络服务。板子无法读屏、监听另一把键盘或验证游戏结果。
 
 ## 第一次调用
@@ -24,6 +26,7 @@ python -B .\DragonLink\python\dragon.py preview key F
 | 命令 | 效果 | 核对结果 |
 | --- | --- | --- |
 | `preview` | 主机本地校验并计算报告 | 检查 `steps`，无串口访问 |
+| `watch` | 只读观察前台游戏画面，无串口访问 | `vision.shadow=true`，`submitted=0`。按[校准要求](Combat.md)核对当前场景 |
 | `bind` | 仅主机 EXE 支持。首次绑定唯一匹配的 Pico，握手后写本地 `board-id.txt` | 不覆盖已有绑定，不发 HID。详见安装说明 |
 | `status` | 连接已绑定的板子并检查游戏前台 | `state="IDLE"`，操作前还需 `game_foreground=true` 和最新画面 |
 | `plan` | 板端解析整批，主机逐步比对预期报告 | 不发 HID。先用它核对新动作，即使协议版本号相同 |
@@ -72,6 +75,8 @@ except dragon.DragonError as exc:
 | `dragon.dialogue(3)` | **步骤列表**。允许 1–6 次 F，每次 80 毫秒，除最后一次外间隔 420 毫秒。直接传给 `execute` |
 | `dragon.straight(5000, sprint=True)` | 前进步骤列表，默认只按 W。传入 `sprint=True` 加 Shift。一次传给 `execute` |
 | `dragon.execute(steps, mode="preview")` | 模式可选 `preview`、`plan`、`run`。返回回执字典 |
+| `dragon.watch()` | 只读观察，报告中包含模拟判断和候选血条统计 |
+| `dragon.combat(mode="preview")` | 默认离线预演。只有指定 `mode="run"` 才允许本轮按观察结果发出 0–8 次普攻 |
 | `dragon.status()`、`dragon.open_game()`、`dragon.probe()`、`dragon.stop()` | 独立命令，不放入动作批次 |
 
 单步构造函数要放在列表里，例如 `dragon.execute([dragon.wheel(-1)])`。构造步骤时的参数错误也可抛出 `ValueError`。主机调用超时为 20 秒，失败抛出 `DragonError`，可查 `response` 和 `returncode`。SDK 不自动重试。
@@ -118,7 +123,9 @@ python -B $ctl preview dialogue 2
 
 ## 回执与异常
 
-假设一批有两步，成功运行回执应包含以下字段。示例只列关键部分。
+**战斗观察**的实战回执需检查 `ok=true`、`mode="run"`、`vision.shadow=false`、无未确认停止，以及 `vision.decisions=submitted=completed`。零次提交时 `released=null`，有提交时须为 `true`。只读观察中的决策数是模拟值。详见[战斗回执](Combat.md)。
+
+**固定批次**按请求的步数核对。假设一批有两步，成功运行回执应包含以下字段。示例只列关键部分。
 
 ```json
 {"ok":true,"mode":"run","submitted":2,"completed":2,"released":true}
