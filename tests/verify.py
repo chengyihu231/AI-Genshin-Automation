@@ -18,7 +18,7 @@ def catalog(lang):
     cmd = [sys.executable, "-B", "-X", "utf8", str(SKILL / "scripts/techniques.py"), "--lang", lang]
     subprocess.run(cmd + ["check"], check=True)
     rows = json.loads(subprocess.check_output(cmd + ["list"]))
-    return {row["id"]: row["status"] for row in rows}
+    return {row["id"]: (row["status"], row["rev"]) for row in rows}
 
 
 def main():
@@ -26,7 +26,8 @@ def main():
     status = {"实测": "tested", "教学": "taught", "待验证": "unverified"}
     check(zh and zh.keys() == en.keys(), "Technique IDs differ")
     for key in zh:
-        check(status[zh[key]] == en[key], "Evidence mismatch: " + key)
+        check(status[zh[key][0]] == en[key][0], "Evidence mismatch: " + key)
+        check(zh[key][1] == en[key][1], "Revision mismatch: " + key)
     check((ROOT / "DragonLink/skill/controller.py").read_bytes() ==
           (SKILL / "scripts/controller.py").read_bytes(), "Controller copies differ")
     for doc in ROOT.rglob("*.md"):

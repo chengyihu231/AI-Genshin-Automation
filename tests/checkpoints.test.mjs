@@ -66,8 +66,12 @@ test('fixed schedule across scenes, early read, late read and multiple missed ti
   await watch.check(read); await watch.check(read);
   inc(11000);assert.equal((await watch.check(read)).lateMs,1000);
   await watch.check(read);
-  inc(36000);await watch.check(read);await watch.check(read);
-  assert.deepEqual(at,[0,3300,10000,20000,31000,40000,76000,80000]);
+  inc(36000);
+  assert.equal((await watch.check(read)).state,'recheck');
+  inc(100);
+  await watch.check(read);
+  await watch.check(read);
+  assert.deepEqual(at,[0,3300,10000,20000,31000,40000,76000,76100,80000]);
 });
 test('an action spans a deadline, recheck after receipt, no second action on stale view',async()=>{
   const {watch,inc,read,at}=example();
@@ -155,7 +159,7 @@ test('a second slow frame cannot cause an unbounded read loop',async()=>{
   await watch.check(read);
   assert.equal(at.at(-1),20000);
 });
-test('overdue by 36.7s takes one current frame and counts three skipped ticks',async()=>{
+test('overdue by 36.7s counts three missed ticks and requires a second view',async()=>{
   const {watch,read,at,inc}=example();
   await watch.check(read);
   inc(46700);
@@ -163,8 +167,102 @@ test('overdue by 36.7s takes one current frame and counts three skipped ticks',a
   assert.equal(frame.lateMs,36700);
   assert.equal(frame.skippedTicks,3);
   assert.equal(frame.nextMs,3300);
+  assert.equal(frame.state,'recheck');
+  assert.throws(()=>watch.begin());
+  assert.throws(()=>watch.beginCombat());
+  inc(100);
+  assert.equal((await watch.check(read)).state,'review');
   await watch.check(read);
-  assert.deepEqual(at,[0,46700,50000]);
+  assert.deepEqual(at,[0,46700,46800,50000]);
+});
+test('one full missed period blocks both ticket types, even on an early read',async()=>{
+  for (const mode of ['now','tick']) {
+    for (const late of [10000, 44534, 57181]) {
+      const {watch,read,inc,at}=example();
+      await watch.check(read);
+      inc(10000+late);
+      const stale=await watch.check(read,mode);
+      assert.equal(stale.skippedTicks,Math.floor(late/10000));
+      assert.equal(stale.state,'recheck');
+      assert.equal(stale.refreshed,false);
+      assert.throws(()=>watch.begin());
+      assert.throws(()=>watch.beginCombat());
+      inc(50);
+      const current=await watch.check(read);
+      assert.equal(current.state,'review');
+      assert.equal(at[2],10050+late);
+      assert.equal(current.skippedTicks,0);
+      assert.equal(current.refreshed,late===57181);
+      assert.equal((at.at(-1)+current.nextMs)%10000,0);
+      const id=watch.begin();
+      watch.finish(id,good);
+    }
+  }
+});
+test('normal late check below one missed period retains its near-deadline refresh',async()=>{
+  const {watch,read,inc,at}=example();
+  await watch.check(read);
+  inc(19999);
+  const result=await watch.check(read);
+  assert.equal(result.state,'review');
+  assert.equal(result.skippedTicks,0);
+  assert.equal(result.refreshed,true);
+  assert.deepEqual(at,[0,19999,20000]);
+});
+test('another long delay between reads cannot clear the gap',async()=>{
+  const {watch,read,inc}=example();
+  await watch.check(read);
+  for(const delay of [40000,31000]) {
+    inc(delay);
+    assert.equal((await watch.check(read)).state,'recheck');
+    assert.throws(()=>watch.begin());
+  }
+  assert.equal((await watch.check(async()=>false)).state,'stopped');
+  assert.throws(()=>watch.begin());
+});
+test('overdue pending action stays blocked and only its receipt allows a new view',async()=>{
+  const {watch,read,inc}=example();
+  await watch.check(read);
+  const id=watch.begin();
+  inc(41000);
+  const pending=await watch.check(read);
+  assert.equal(pending.state,'pending');
+  assert.equal(pending.skippedTicks,3);
+  assert.throws(()=>watch.begin());
+  watch.finish(id,good);
+  assert.throws(()=>watch.begin());
+  assert.equal((await watch.check(read)).state,'review');
+});
+test('an overdue tick during a refresh cannot return a usable frame',async()=>{
+  let time=0;
+  const watch=createCheckpoints({now:()=>time,sleep:async ms=>{time+=ms+20000}});
+  const read=async()=>true;
+  await watch.check(read);
+  time=9900;
+  const result=await watch.check(read,'now');
+  assert.equal(result.skippedTicks,2);
+  assert.equal(result.refreshed,true);
+  assert.equal(result.state,'recheck');
+  assert.throws(()=>watch.beginCombat());
+  watch.stop();
+  assert.equal((await watch.check(read)).state,'stopped');
+});
+test('observe-only decision discards the reviewed frame without resetting the clock',async()=>{
+  const {watch,read,inc,at}=example();
+  await watch.check(read);
+  inc(700);
+  watch.observeOnly();
+  assert.throws(()=>watch.begin());
+  assert.throws(()=>watch.beginCombat());
+  await watch.check(read);
+  assert.deepEqual(at,[0,10000]);
+  const id=watch.begin();
+  assert.throws(()=>watch.observeOnly());
+  watch.finish(id,good);
+  assert.throws(()=>watch.begin());
+  await watch.check(read);
+  watch.stop();
+  assert.throws(()=>watch.observeOnly());
 });
 for (const event of ['finish','stop','bad receipt']) {
   test(event+' wakes a sleeping observer without a delayed read',async()=>{

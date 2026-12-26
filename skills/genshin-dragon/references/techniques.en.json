@@ -779,6 +779,222 @@
         "status": "tested",
         "evidence": "A calibrated quiet sample had 77 frames and no bars or simulated taps. The Cryo Slime observation took 68 ms to the first simulated decision. A separate live attempt stopped off center with zero submissions. Hit latency remains unknown."
       }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 3,
+      "skill": {
+        "id": "quest-time",
+        "topic": "Navigation",
+        "title": "Set the correct quest day and time window",
+        "when": "A stage requires waiting for a time or a message and offers a verifiable in-game clock prompt.",
+        "steps": [
+          "Check the current stage and required day. Use V once when prompted and confirm the clock opened. If it only shows guidance, use the visible Paimon clock entry.",
+          "If the clock already shows the requested day offset and a valid time, keep the proposed setting. Check the offset even when the displayed hour is familiar.",
+          "Set the day and a time within the window. Check the preview, confirm once and wait. Read the next objective or first reply.",
+          "Read the objective after the message arrives. Consecutive waits can share the same hour but require different day offsets. Never guess by repeatedly advancing days."
+        ],
+        "verify": "The waiting instruction changes to a concrete action.",
+        "stop": "Do not advance repeatedly if the goal is unclear or unchanged.",
+        "status": "tested",
+        "evidence": "A next-day window of 07:00 to 11:00 accepted 07:01. Other quests may differ. In the gift quest the clock already showed a two-day advance. A single confirmation unlocked the jewelry pickup. In the train case the first wait ended at 08:00 the next day, the second at 08:00 two days later. Both produced a new message and a transport bureau objective."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 2,
+      "skill": {
+        "id": "dialogue-advance",
+        "topic": "Story",
+        "title": "Advance regular dialogue and wait through cutscenes",
+        "when": "Speaker dialogue or a narration card has an explicit continue prompt and no reply choices. Check ambient lines separately.",
+        "steps": [
+          "Release movement on arrival. Check for choices on the right. When ordinary dialogue is waiting, press F once and verify a change.",
+          "For a dark narration card with an explicit click-to-continue prompt, tap F once and check the next frame. Observe fades, unprompted cutscenes and subtitles during travel without input.",
+          "After confirmation, use short batches at up to two presses per second. Return to single presses near a transition. Check the screen after every completed batch."
+        ],
+        "verify": "Text, speaker or scene changes. A hardware receipt only confirms input.",
+        "stop": "Stop pressing F when the party list and minimap return. Check focus, prompts and obstructions if the same line persists. Stop on incomplete receipts.",
+        "status": "tested",
+        "evidence": "Short batches advanced dialogue. The first reply still needed a separate decision. After the meal with Mavuika three dark narration cards advanced with individual confirmations."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 3,
+      "skill": {
+        "id": "indoor-levels",
+        "topic": "Navigation",
+        "title": "Find the right floor and door",
+        "when": "A target is above, below or behind a door.",
+        "steps": [
+          "Use elevation indicators to find stairs, ramps, hidden doors or lifts. Only board or leave a lift if the platform is stable and there is enough time.",
+          "On switchback stairs, follow the visible ascending flight even if the distance briefly rises. Clear the inner post before turning at the landing.",
+          "For a marker below stadium seating, check stairs by the stalls and doors beneath the stands. Watch for proximity opening before interacting. Avoid braziers on the sides.",
+          "Face the path, slow down near the doorway and sidestep obstructions. Check the F action, room name and quest marker. Enter once and wait for loading.",
+          "Check the new objective and nearby prompts. If directed next door, locate the new door. Watch for the first reply after a cutscene."
+        ],
+        "verify": "Verify a change in floor, distance, interaction or scene against the active objective.",
+        "stop": "Do not jump to an unknown landing. If latency exceeds the lift stop time, request player assistance and wait for a clear handoff.",
+        "status": "tested",
+        "evidence": "A hidden door and the correct adjoining room were located. A player handled the lift. At Hotel Debord, the distance rose from 12 to 22 m during the ascent before the upstairs scene triggered. Stairs by the stalls led to Kinich. A round door below the stands opened on approach to the report objective. A brazier by the entrance caused damage."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 2,
+      "skill": {
+        "id": "nearest-waypoint",
+        "topic": "Navigation",
+        "title": "Choose a usable waypoint for a distant target",
+        "when": "The objective is far away and the current location has not already been confirmed as the nearest waypoint. About 200 m is an example threshold.",
+        "steps": [
+          "Compare landing height, bridges and connected walkways. A cliff or fence may make a different waypoint safer. Switch only on new route evidence.",
+          "Open M, locate the destination by its marker and compare nearby unlocked waypoints. Check the selected name and teleport prompt. Tap F once if offered.",
+          "After loading, read the new distance. Continue on foot if already at the nearest waypoint."
+        ],
+        "verify": "The map closes, loading finishes and location and distance change.",
+        "stop": "Leave the map if there is no clear improvement. Avoid repeated teleports. Never confirm an uncertain destination.",
+        "status": "tested",
+        "evidence": "A long teleport left more than 200 m. The rest was covered on foot. After a fall the western bridge led to the Flower-Feather Clan. For the river, leaving a cliff waypoint for a southern stadium approach led to a full-health landing."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 3,
+      "skill": {
+        "id": "sprint-straight",
+        "topic": "Navigation",
+        "title": "Estimate sprint length on safe straight paths",
+        "when": "The camera faces a clearly visible straight stretch in free movement.",
+        "steps": [
+          "Similar ground colors can hide gaps. Check plank seams, edges, fire and landing areas. Turn to inspect or reroute when unclear. Never probe by sprinting.",
+          "Use W and add Shift on clear stretches. Record the same target, character, movement type, elapsed hold and change in distance.",
+          "Estimate closing speed from distance decrease divided by seconds. Allow stopping space before corners, thresholds, bridges and edges.",
+          "Keep a margin within both visible clear ground and remaining distance. With measured speed and enough stamina, prefer about 5 seconds of forward movement or sprinting per batch where safe. Cap the batch at 6 seconds. Each step releases after at most 2.5 seconds. Shorten near the goal.",
+          "After confirmed release, check terrain, distance and stamina immediately. Observe without resending while pending. Avoid long batches near enemies, poor visibility or drops."
+        ],
+        "verify": "Distance decreases and the path remains safe. Estimate each movement mode separately.",
+        "stop": "Discard old speed estimates on slopes, detours, collisions or target changes. If accidentally airborne check for closed wings before gliding. If the scene limits sprinting, use normal forward movement.",
+        "status": "tested",
+        "evidence": "One flat sample closed 20 m in 2.5 seconds. A bridge overshoot needed player help. The garden sprint closed from 35 m to 16 m in 2.4 s. About 8 m/s applies to that sample alone.  Later live calls for 5.0 and 4.8 seconds of sprinting and 4.9 and 4.85 seconds of forward movement each completed two steps and released. Inter-step pauses and live distance for a 6-second batch are unmeasured."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 2,
+      "skill": {
+        "id": "scene-handoff",
+        "topic": "Story",
+        "title": "Maintain checks across dialogue, travel and objectives",
+        "when": "A delegated task crosses a door, conversation or scene transition.",
+        "steps": [
+          "Retain the agreed endpoint and ten-second clock. Review the latest screen on delays. Never replay missed actions.",
+          "Release movement during transitions. Look for a reply on the first line even during autoplay. Read a new screen after a confirmed release.",
+          "Handle counters or clue panels separately. When free movement returns, check completion and the new objective despite ambient subtitles. Use the quest list only after transitions settle.",
+          "Verify contest results, stage changes, chapter completion and rewards separately. For a full chapter, keep observing after the duel or banquet. Stop at the agreed endpoint without starting another quest."
+        ],
+        "verify": "Each state leads to the next observation or authorized action until the agreed end or an explicit blocker.",
+        "stop": "Stop for takeover, lost focus, an unknown result, consequential decisions or the agreed endpoint. Stop checks when the session ends.",
+        "status": "tested",
+        "evidence": "The inn investigation crossed several scenes. Ambient subtitles continued after a new quest appeared. One observation was over 30 seconds late. After the duel came a ride and a banquet. Chapter completion and the final quest payout appeared later. The new missed-tick safeguard has only been tested offline."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "moving-device",
+        "topic": "Exploration",
+        "title": "Recover moving devices and verify each objective",
+        "when": "A search involves a moving device, a marked container or a prompt above a pipe.",
+        "steps": [
+          "Read the active counter and interaction label. Keep looking if unrelated loot leaves the count unchanged.",
+          "On open ground, watch the path and approach the device. Tap F once at the recovery prompt. On narrow pipes, wait on secure footing for the target to come within reach.",
+          "Use the indicated mechanism to open a marked container and verify collection. Recheck the objective after reaching the current count."
+        ],
+        "verify": "Confirm a higher count, a changed objective or the recovery dialogue.",
+        "stop": "Stop if the prompt is wrong, the landing is unclear or the device moves out of reach. Observe from another position.",
+        "status": "tested",
+        "evidence": "In the portrait quest, a radish left the count at 0/2. Catching a moving device and pulling open a dock container completed that pair. After regrouping, a separate device was recovered by waiting on a pipe."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "control-handoff",
+        "topic": "Controls",
+        "title": "Distinguish player takeover, lost focus and scripted travel",
+        "when": "Movement continues after release, or a party change, map or shot appears without a matching command.",
+        "steps": [
+          "Stop issuing inputs. If an action is active, use the independent stop and verify release. Animation alone cannot identify the operator.",
+          "Observe without input only when the quest, track and successive views explain the motion. On unexplained action, takeover or focus loss, end the current run and discard pending plans.",
+          "Resume only on explicit handback or a specific previously agreed condition for this segment. Verify foreground, idle device, current party and objective. Check for continued player activity and decide from the new scene."
+        ],
+        "verify": "No additional input occurs during handoff. Resume from current evidence without replaying an old action.",
+        "stop": "Honor a pause. Focus return, subtitles and a release receipt are each insufficient on their own to grant control.",
+        "status": "tested",
+        "evidence": "During train defense, ammunition fell from 45 to 12 without a shot request. The player confirmed they were defending the train and later handled a chase. Story control resumed on handback. Physical key presses were not observed."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "auto-rail",
+        "topic": "Navigation",
+        "title": "Observe once Mavuika joins a golden rail",
+        "when": "The objective allows riding the Flamestrider and the rail entrance is visible.",
+        "steps": [
+          "Confirm the active character and riding state. If on foot, hold E once as indicated and check the mount. Align with the visible entrance, advance briefly and check after release.",
+          "When track alignment, direction and changing landmarks in two successive views agree, observe without W, sprint or F. Distinguish ambient lines from prompts.",
+          "After leaving the rail, landing or a cutscene, read the objective and controls again. Handle dialogue only at an explicit prompt."
+        ],
+        "verify": "After release the bike travels through rings along the rail. Check landing, transition or a new objective separately.",
+        "stop": "Stop on an unclear path, absent track, unrelated action or lost focus. Discard the approach heading on exit.",
+        "status": "tested",
+        "evidence": "Automatic travel appeared on the stadium approach and the group ride. On that ride a hold of about 0.74 seconds on E mounted the bike. After entry it passed rings and reached a cutscene without further steering. Timing is sample-specific."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "hazard-recovery",
+        "topic": "Exploration",
+        "title": "Leave hazards and recheck the active party before healing",
+        "when": "HP suddenly drops near a platform gap, brazier, burning ground or ongoing damage.",
+        "steps": [
+          "Cancel the travel plan. Verify control and release, then check footing, HP and the nearest safe ground.",
+          "If still near fire with a clear escape, take a short step back over known ground. Confirm HP stabilizes. On a fall, check for a safe glide. If downed, inspect revival options.",
+          "Review the roster. Switch to a healer only if present, available and authorized. In solo story segments prioritize escape and ignore normal party slots.",
+          "For broken walkways, compare bridges, stairs and waypoint landings. A new character at full HP says nothing about the previous one."
+        ],
+        "verify": "The character is clear of danger with stable HP or has revived at a statue and verified a new route.",
+        "stop": "Suspend normal travel and flag the risk if damage persists, the exit is unclear, revival would consume an item or control is uncertain.",
+        "status": "tested",
+        "evidence": "At the Flower-Feather Clan a drop cost HP and a second gap led to a fall. Revival and the western bridge worked. The solo Traveler escaped a stadium brazier at roughly 45% HP. A later full-health party member did not prove the Traveler had healed."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rev": 1,
+      "skill": {
+        "id": "challenge-outcome",
+        "topic": "Story",
+        "title": "Check the objective before retrying a lost minigame",
+        "when": "A story contest ends and shows a reply, retry option or new objective.",
+        "steps": [
+          "Release contest controls. Read the result, current goal and reply choices.",
+          "Confirm a routine non-branching reply only within the agreed scope. If the next conversation or destination appears, continue the story without restarting the contest.",
+          "If the objective still requires success, review the retry conditions. Verify the score, story progression and quest completion separately."
+        ],
+        "verify": "The stage updates or a clear challenge success is shown. Check the delegated endpoint separately.",
+        "stop": "Ask before retries with costs, difficulty changes, reward consequences or story choices. Do not generalize from one contest.",
+        "status": "tested",
+        "evidence": "The ball machine contest against Mavuika was lost. A routine acknowledgement led to the meal scene without a win or retry."
+      }
     }
   ]
 }

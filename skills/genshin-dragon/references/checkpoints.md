@@ -24,9 +24,16 @@ node --input-type=module -e "import {createCheckpoints} from './scripts/checkpoi
 4. 进程成功退出且有完整回执时调用 `watch.finish(ticket, receipt)`，随后取新画面。已有等待中的观察时，使用它被唤醒后的结果。遇到 `recheck` 再调用 `watch.check(view)`。同一时间只发起一次检查。
 
    Pass the complete receipt after a successful process exit. Read again after release, using the newly awakened observer if one is already waiting. A frame that started before release needs another check. Never overlap checks.
-5. `lateMs` 记录迟到毫秒，`skippedTicks` 为漏过的整周期数。只补看当前现场，漏掉的动作不补按。撤回授权、未知结果、异常、失焦或任务到点时调用 `watch.stop()`。设备急停另行执行。
+5. `lateMs` 记录迟到毫秒，`skippedTicks` 为漏过的整周期数。漏过整周期且无待核对动作时，首帧返回 `recheck`。清掉旧计划，马上再调用一次 `watch.check(view)`，重新采集现场。两次读屏之间若又漏检，仍然不能发起动作。对照前台、控制权、目标、角色、血量和脚下路面。只有最新的 `review` 可以用于新决定。若仍有动作未完成，`pending` 优先，先等原回执。
 
-   Lateness and missed full periods are diagnostic. Never replay missed actions. Stop the clock on withdrawal, error, uncertain result, lost focus or task completion. **Stopping the clock does not release a device.** Use the [independent stop command](controls.md) for active input.
+   `lateMs` measures schedule lateness. After one or more full missed periods (`skippedTicks`), the first view returns `recheck` unless an action is pending. Discard the plan and immediately call `watch.check(view)` again for a new capture. Another gap blocks registration again. Compare focus, control, objective, character, HP and footing. Only the latest `review` can inform an action. If `pending`, wait for the original receipt.
+6. 确认是过场或轨道自动行驶时，可在有效的 `review` 上调用 `watch.observeOnly()`，放弃这一帧的动作登记机会，接着按原时钟检查。它不识别画面，不改变设备状态。视角突变、扣血或控制权不明时先停下核实。失焦、撤回授权、未知结果、异常或任务到点时调用 `watch.stop()`。设备急停另行执行。
+
+   After identifying a cutscene or scripted ride on a current `review`, use `watch.observeOnly()` to discard that frame for both action types. Keep the original schedule. This does not classify images or change device state. Reassess unexpected camera changes, damage or uncertain control. Stop the clock on focus loss, withdrawal, error, uncertain results or completion. **Stopping the clock does not release a device.** Use the [independent stop command](controls.md) for active input.
+
+漏检时不要补按。再次调用必须采集新画面，计时器无法辨别缓存图像。正常读屏临近下一检查点时仍可按原逻辑刷新。见[离线演示](../../../examples/observe.mjs)。
+
+Never replay missed inputs. The second read must capture a new view. The timer cannot detect a cached image. The usual near-deadline refresh still applies to a normal read. See the [offline demonstration](../../../examples/observe.mjs).
 
 ## 短时战斗 · Bounded combat
 

@@ -74,11 +74,12 @@ $env:GENSHIN_GAME_DIR = Read-Host '请输入本机游戏目录的完整路径'
 
 ## 4. 现场经验与边界
 
-[12 月 26 日 · 视觉实测、找不同与宝石铺](docs/field-notes/2026-12-26.md) · [12 月 25 日 · 秘密花圃、四叶印与饭店赴约](docs/field-notes/2026-12-25.md) · [12 月 21 日 · 旅馆调查](docs/field-notes/2026-12-21.md)
+[12 月 26 日 · 视觉实测、案件调查、玛薇卡传说任务与漏检处理](docs/field-notes/2026-12-26.md) · [12 月 25 日 · 秘密花圃、四叶印与饭店赴约](docs/field-notes/2026-12-25.md) · [12 月 21 日 · 旅馆调查](docs/field-notes/2026-12-21.md)
 
-- 现有 37 条双语技巧。查 [中文库](skills/genshin-dragon/references/techniques.json)、[英文库](skills/genshin-dragon/references/techniques.en.json) 或 [学习接口](skills/genshin-dragon/references/learning.md)。按本机设置重新核对键位和灵敏度。
+- 现有 42 条双语技巧。查 [中文库](skills/genshin-dragon/references/techniques.json)、[英文库](skills/genshin-dragon/references/techniques.en.json) 或 [学习接口](skills/genshin-dragon/references/learning.md)。按本机设置重新核对键位和灵敏度。
+- 松键后角色仍在走，先查 `control-handoff` 和 `auto-rail`。只有轨道和连续画面都能解释运动时才按自动行驶处理。平台落差和火源附近查 `hazard-recovery`，优先确认退路。
 - 本地战斗观察已在无怪和冰史莱姆场景中校准。实战尝试因目标偏离中心而停止，没有发出攻击，尚未测到实际命中延迟。
-- [检查工具](skills/genshin-dragon/references/checkpoints.md) 维护十秒节奏，回执后再观察。长时间阻塞可能漏检，恢复时只看新画面。它不在会话结束后后台运行。
+- [检查工具](skills/genshin-dragon/references/checkpoints.md) 维护十秒节奏，回执后再观察。漏过整周期后，首帧只供对照，必须重新读屏才能登记下一步。过场可用 `observeOnly()` 放弃当前帧的操作机会。[离线演示](examples/observe.mjs)可复现这一过程。工具无法消除会话停顿，结束后不会在后台运行。
 - 公开版的首次绑定和可配置启动已做离线测试，尚未在另一台实体电脑上完整验证。遇到失焦、未知界面或回执异常时停手核对。
 - 仅在获准环境使用，自行核对游戏与平台规则。使用自动化可能带来账号风险。本项目与游戏方无隶属关系，不含游戏客户端、素材、账号或绕过保护的功能。
 

@@ -53,6 +53,13 @@ export function createCheckpoints({
         if (stopped) return { state: 'stopped' };
         // Never use a frame begun before release, or skip a tick during capture.
         const nextMs = delay();
+        // A lost interval may conceal a takeover, a new objective or a fall.
+        // Return the first view for comparison only. A separate check must
+        // establish the new scene. Don't move the grid or replay any inputs.
+        if (skippedTicks > 0 && !pending) {
+          immediate = true;
+          return { state: 'recheck', lateMs, skippedTicks, nextMs, refreshed };
+        }
         const valid = pending === null && version === generation && nextMs > 0;
         if (valid && nextMs < reviewMargin && !refreshed) {
           refreshed = true; // one extra read at most, never an extra input
@@ -70,10 +77,14 @@ export function createCheckpoints({
     }
   }
 
-  // Only record the boundary of a separate controller call.
-  function register(count) {
+  function consumeReview() {
     if (stopped || busy || pending || !fresh || !delay()) throw Error('Fresh view required');
     fresh = false;
+  }
+
+  // Only record the boundary of a separate controller call.
+  function register(count) {
+    consumeReview();
     pending = { id: ++generation, count };
     return pending.id;
   }
@@ -118,5 +129,7 @@ export function createCheckpoints({
     return stopped ? 'stopped' : 'recheck';
   }
 
-  return { check, begin, beginCombat, finish, stop };
+  // For a cutscene or confirmed auto-travel, discard this frame's permission
+  // to register an action. This neither releases keys nor decides the scene.
+  return { check, observeOnly: consumeReview, begin, beginCombat, finish, stop };
 }

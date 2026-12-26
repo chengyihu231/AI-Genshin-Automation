@@ -29,6 +29,11 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 
 | 画面 / Scene | 查找 / Look up | 判断 / Decision |
 | --- | --- | --- |
+| 失焦、异常动作 / Focus or control change | `control-handoff` | 先停发，核对交接。Stop input and verify control before resuming. |
+| 驰轮车自动行驶 / Automatic ride | `auto-rail` | 确认轨道和移动证据后只观察。Observe only if the track and movement agree. |
+| 坠落或火盆 / Drops or fire | `hazard-recovery`, `nearest-waypoint` | 先脱险，确认当前角色与退路。Leave the hazard, verify the active character and check the escape route. |
+| 移动装置 / Moving devices | `moving-device` | 核对回收计数及会合后的新目标。Check the recovery count and objectives after regrouping. |
+| 小游戏结算 / Minigame result | `challenge-outcome` | 先看任务是否推进，再考虑重试。Check quest progress before retrying. |
 | 黑屏、转场 / Loading | `scene-handoff` | 停发，接首句和回复框。Wait with keys released, then inspect the first reply. |
 | 普通对白 / Dialogue | `dialogue-choice`, `dialogue-advance` | 回复框优先于播放状态。Check for choices even during autoplay. |
 | 线索题 / Deduction | `reasoning-clues`, `clue-association` | 分开解读、联想与提交。Verify interpretation, association and submission separately. |
