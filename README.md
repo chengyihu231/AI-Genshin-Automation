@@ -1,6 +1,6 @@
 # AI自动化原神 · AI Genshin Automation
 
-[English quick start](README.en.md) · [中文 API](DragonLink/API.md) · [English API](DragonLink/API.en.md) · [双语技能](skills/genshin-dragon/SKILL.md) · [最新复盘](docs/field-notes/2026-12-26.md)
+[English quick start](README.en.md) · [中文 API](DragonLink/API.md) · [English API](DragonLink/API.en.md) · [双语技能](skills/genshin-dragon/SKILL.md) · [最新复盘](docs/field-notes/2026-12-29.md)
 
 用一块 **Raspberry Pi Pico（RP2040）**，让能看画面的助手按玩家授权操作《原神》PC 版。你可以单独查技巧、离线预演按键，也可以在自己的 Windows 电脑上调用 Python API。仓库包含技能、板端源码、Windows 主机、测试和示例。**你需要另备能观察画面和调用本地程序的助手**。可选的[本地战斗观察](DragonLink/Combat.md)按需读取前台游戏画面，先只读校准。程序不含 AI 模型或常驻服务。
 
@@ -73,6 +73,8 @@ $env:GENSHIN_GAME_DIR = Read-Host '请输入本机游戏目录的完整路径'
 实机操作前，核对授权、当前画面、板子待机和 `game_foreground=true`。默认使用 `preview`，只有明确选择 `run` 才执行动作。从前台终端调用实机动作通常会被拒绝。主机不抢焦点。执行中按住 **F12** 急停，或在独立进程执行 `.\DragonLink\DragonLink.exe stop`。松键未确认时停止后续操作，必要时断开板子。已有输入无法撤回。
 
 ## 4. 现场经验与边界
+
+[12 月 29 日 · 去秋沙钱汤，何时按 V 找路线](docs/field-notes/2026-12-29.md) · [路线判断接口](skills/genshin-dragon/references/route.md)
 
 [12 月 26 日 · 视觉实测、案件调查、玛薇卡传说任务与漏检处理](docs/field-notes/2026-12-26.md) · [12 月 25 日 · 秘密花圃、四叶印与饭店赴约](docs/field-notes/2026-12-25.md) · [12 月 21 日 · 旅馆调查](docs/field-notes/2026-12-21.md)
 

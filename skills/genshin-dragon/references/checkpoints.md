@@ -18,9 +18,9 @@ node --input-type=module -e "import {createCheckpoints} from './scripts/checkpoi
 2. 首次 `await watch.check(view)` 立即读屏，以后沿原时钟每十秒一次。临时复核用 `await watch.check(view, 'now')`，场景切换不重置。若不足三秒，工具在原检查点最多再看一帧，只看最后一帧做判断。
 
    The first check is immediate. Subsequent checks follow the same 10-second grid. Use the now mode for early checks. With under three seconds left, one extra read at the scheduled tick may occur. Decide from the last frame only.
-3. 仅在 `review` 状态且已审查画面后，用 `const ticket = watch.begin(stepCount)` 登记一次动作，随后单独调用控制器。登记不发键。若画面过期，先立即重看再决定。出现 `pending` 只观察，禁止重发。
+3. 仅在 `review` 状态且已审查画面后，用 `const ticket = watch.begin(stepCount)` 登记一次普通动作。找路线时先用 [watch.route](route.md)，收到 `track` 直接使用返回的票据。随后单独调用控制器。登记不发键。若画面过期，先立即重看再决定。出现 `pending` 只观察，禁止重发。
 
-   Only after reviewing a valid frame in review state, register the expected step count. Call the controller separately. Registration never sends input. If the frame expires, reassess on a fresh frame. While pending, observe only.
+   Register ordinary actions after reviewing a valid frame. For navigation use [watch.route](route.md) first and reuse its ticket for `track`. Call the controller separately. Registration never sends input. If the frame expires, reassess on a fresh frame. While pending, observe only.
 4. 进程成功退出且有完整回执时调用 `watch.finish(ticket, receipt)`，随后取新画面。已有等待中的观察时，使用它被唤醒后的结果。遇到 `recheck` 再调用 `watch.check(view)`。同一时间只发起一次检查。
 
    Pass the complete receipt after a successful process exit. Read again after release, using the newly awakened observer if one is already waiting. A frame that started before release needs another check. Never overlap checks.

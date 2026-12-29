@@ -42,6 +42,7 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 | 找不同 / Spot the difference | `spot-differences` | 比朝向和遮挡，逐处核对计数。Compare orientation and occluded details. Check each find. |
 | 重叠标记 / Overlapping markers | `map-overlap` | 传送前核对地点和按钮。Verify the destination and teleport action. |
 | 小地图和队伍栏 / Free movement | `quest-tracking`, `quest-route`, `quest-time` | 关闭对白连按，先查终点和新目标。Stop dialogue input and check the objective, even with subtitles. |
+| 找路线 / Find a route | [watch.route](references/route.md) | 每次判路先检查金线。只有返回 `track` 才登记了一次路线 V，不另调 `begin`。Check the trail first. Only `track` grants a route V ticket. Never register it twice. |
 | 平直路段 / Straight path | `sprint-straight` | 按可见安全距离估时，直路优先合并前进，弯前收步。Batch forward steps within the visible safe distance. Shorten the approach before a turn. |
 | 门口、升降梯 / Door or lift | `indoor-levels`, `climb-release` | 确认落点，不抢时机。Avoid timed movement on old frames. |
 | 四叶印 / Four-Leaf Sigil | `four-leaf-sigil` | 提示亮起后单按 T，确认落地。Tap T once on the lit prompt and check the landing. |

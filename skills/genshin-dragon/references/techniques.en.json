@@ -995,6 +995,27 @@
         "status": "tested",
         "evidence": "The ball machine contest against Mavuika was lost. A routine acknowledgement led to the meal scene without a win or retry."
       }
+    },
+    {
+      "date": "2026-12-29",
+      "rev": 2,
+      "skill": {
+        "id": "quest-route",
+        "topic": "Navigation",
+        "title": "Look for the trail before tapping V once",
+        "when": "A confirmed objective requires travel. Check for free movement after a handoff, teleport or dialogue.",
+        "steps": [
+          "Read the quest and current step. Keep distance separate. Use quest-time for clock prompts, look for clues in search zones and check both the diamond and the interaction label at doors. Check J if the objective is unclear.",
+          "Inspect the ground ahead, minimap, edge arrows and elevation. Follow a visible trail even if V is offered. Look for stairs, bridges and openings before heading toward a marker behind a wall.",
+          "Use watch.route for guidance. Tap V once only on clear ground with no trail and an explicit tracking prompt, if this step has no prior trail or tap. Read again after confirmed release. Loading, a camera turn, distance changes and elapsed time never justify a retry.",
+          "If the trail disappears, pause, turn to inspect the ground and verify the floor and junctions. After two moves without progress, check obstacles and J. For the same step, reconsider V only if the journal explicitly shows tracking is off.",
+          "Face the next walkable segment before pressing W. Shorten moves near doors and corners. Discard old estimates when the objective changes. Release movement at cutscenes and check the first reply."
+        ],
+        "verify": "Confirm progress in fresh views using the actual path, distance or objective change. A receipt only confirms the input.",
+        "stop": "Stop at drops, obstacles, lost focus or unclear control. Check transitions and completion before following an old target.",
+        "status": "tested",
+        "evidence": "V revealed a route when leaving the castle. In Inazuma the trail was already visible after teleporting. Stairs and a bridge led from 83 m to about 30 m without V, then the door prompt confirmed bathhouse entry. Toggle-off was taught. The new repeat guard was tested offline only."
+      }
     }
   ]
 }

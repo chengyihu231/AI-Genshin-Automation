@@ -1,6 +1,6 @@
 # AI Genshin Automation · AI自动化原神
 
-[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2026-12-26.md)
+[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2026-12-29.md)
 
 A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.** Optional [local combat vision](DragonLink/Combat.md) reads the foreground game on demand. Calibrate in read-only mode first. The project includes no AI model or resident service.
 
@@ -73,6 +73,8 @@ $env:GENSHIN_GAME_DIR = Read-Host 'Absolute local game directory'
 Before live input, verify permission, the current scene, an idle board and `game_foreground=true`. Actions default to `preview`. Only explicit `run` sends the requested actions. A foreground terminal will normally cause live requests to fail. The host does not steal focus. Hold **F12** to stop a batch or run `.\DragonLink\DragonLink.exe stop` from a separate process. If release cannot be confirmed, stop sending actions and disconnect the board if needed. Delivered events cannot be undone.
 
 ## 4. Field notes and limits
+
+[Dec 29 · When to tap V on the way to the bathhouse](docs/field-notes/2026-12-29.md) · [Route decision interface](skills/genshin-dragon/references/route.md)
 
 [Dec 26 · Vision, investigations, Mavuika’s story and missed checkpoints](docs/field-notes/2026-12-26.md) · [Dec 25 · The secret garden, Four-Leaf Sigils and Hotel Debord](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
 

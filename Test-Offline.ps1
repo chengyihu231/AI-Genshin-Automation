@@ -18,7 +18,7 @@ try {
     if ($combat.vision.reason -ne 'offline_preview' -or $combat.vision.max_taps -ne 8 -or $combat.submitted -ne 0 -or $combat.vision.step.buttons -ne 1) {
         throw 'Unexpected combat preview'
     }
-    $reports = @{ interact = '0000090000000000'; grapple = '0000170000000000' }
+    $reports = @{ interact = '0000090000000000'; grapple = '0000170000000000'; track = '0000190000000000' }
     foreach ($action in $reports.Keys) {
         $raw = & $Python -B -X utf8 "$PSScriptRoot\skills\genshin-dragon\scripts\controller.py" preview $action
         if ($LASTEXITCODE -ne 0) { throw "Skill preview failed for $action" }

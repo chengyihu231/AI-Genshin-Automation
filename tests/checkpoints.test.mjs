@@ -12,6 +12,83 @@ function example() {
   return {watch,inc,read,at};
 }
 const good={mode:'run',ok:true,submitted:1,completed:1,released:true};
+const pathView={stage:'稻妻 / 与瑞希会面',scene:'travel',trail:'absent',prompt:true};
+test('teleport, stairs, bridge and door: a visible trail wins over a V hint',async()=>{
+  const {watch,read}=example();
+  for (const metres of [83,66,48,30]) {
+    await watch.check(read);
+    assert.deepEqual(watch.route({...pathView,trail:'visible'}),{decision:'follow'},String(metres));
+    assert.throws(()=>watch.route(pathView));
+    watch.finish(watch.begin(),good); // a separate movement, never a tracking ticket
+  }
+  await watch.check(read);
+  assert.deepEqual(watch.route(pathView),{decision:'inspect'});
+  await watch.check(read);
+  assert.deepEqual(watch.route({...pathView,scene:'interaction'}),{decision:'interaction'});
+});
+test('one tracking ticket, then a fresh view even after release, no retry on a timer',async()=>{
+  const {watch,read,inc}=example();
+  assert.throws(()=>watch.route(pathView));
+  await watch.check(read);
+  const first=watch.route(pathView);
+  assert.equal(first.decision,'track');
+  assert.throws(()=>watch.begin());
+  assert.equal((await watch.check(read,'now')).state,'pending');
+  assert.throws(()=>watch.route(pathView));
+  watch.finish(first.ticket,good);
+  assert.throws(()=>watch.route(pathView));
+  inc(33000);
+  assert.equal((await watch.check(read)).state,'recheck');
+  assert.throws(()=>watch.route(pathView));
+  await watch.check(read);
+  assert.deepEqual(watch.route({...pathView,stage:' 稻妻  / 与瑞希会面 '}),{decision:'inspect'});
+  await watch.check(read);
+  const next=watch.route({...pathView,stage:'稻妻 / 听从瑞希的指示'});
+  assert.equal(next.decision,'track');
+  watch.finish(next.ticket,good);
+  await watch.check(read);
+  assert.deepEqual(watch.route(pathView),{decision:'inspect'});
+});
+test('only independent journal evidence can rearm the same stage on a later view',async()=>{
+  const {watch,read}=example();
+  await watch.check(read);
+  assert.deepEqual(watch.route({...pathView,scene:'journal-on'}),{decision:'recheck'});
+  await watch.check(read);
+  assert.deepEqual(watch.route(pathView),{decision:'inspect'});
+  await watch.check(read);
+  assert.deepEqual(watch.route({...pathView,scene:'journal-off'}),{decision:'recheck'});
+  assert.throws(()=>watch.route(pathView));
+  await watch.check(read);
+  assert.equal(watch.route(pathView).decision,'track');
+});
+test('unclear ground, other prompts, danger and lack of progress never issue a V ticket',async()=>{
+  for (const [patch,decision] of [
+    [{trail:'unclear'},'inspect'],[{trail:undefined},'inspect'],[{prompt:false},'inspect'],
+    [{prompt:'true'},'inspect'],[{prompt:undefined},'inspect'],[{stage:'  '},'verify-quest'],
+    [{stage:'去旅馆 31米'},'verify-quest'],[{stage:'Visit the inn (29 m)'},'verify-quest'],
+    [{scene:'clock'},'clock'],[{scene:'search'},'search'],[{scene:'interaction'},'interaction'],
+    [{scene:'blocked'},'recheck'],[{scene:'loading'},'recheck'],[{scene:undefined},'recheck'],
+    [{stalled:2,trail:'visible'},'verify-quest'],[{stalled:3},'verify-quest']
+  ]) {
+    const {watch,read}=example();
+    await watch.check(read);
+    assert.deepEqual(watch.route({...pathView,...patch}),{decision});
+  }
+});
+test('expired view, lost focus and unconfirmed V all fail closed',async()=>{
+  const {watch,read,inc}=example();
+  await watch.check(read);
+  inc(10000);
+  assert.throws(()=>watch.route(pathView));
+  await watch.check(read);
+  const {ticket}=watch.route(pathView);
+  assert.throws(()=>watch.finish(ticket,{...good,released:false}));
+  assert.equal((await watch.check(read)).state,'stopped');
+  assert.throws(()=>watch.route(pathView));
+  const other=example();
+  assert.equal((await other.watch.check(async()=>false)).state,'stopped');
+  assert.throws(()=>other.watch.route(pathView));
+});
 function combat(count) {
   return {...good, submitted:count, completed:count, released:count===0 ? null : true,
     vision:{shadow:false,reason:'time_limit',decisions:count}};

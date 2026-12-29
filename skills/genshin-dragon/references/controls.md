@@ -49,7 +49,7 @@ For a separate skill installation, read Combat.md under `DRAGONLINK_HOME`. Previ
 | --- | --- | --- | --- |
 | 交互 / Interact | F | `interact` | 多项先核对高亮。Check the highlighted object first. |
 | 对白 / Dialogue | F | `dialogue 3` | 仅普通对白 1–6 次，每秒两次。Only regular dialogue, 1–6 taps at 2 Hz. Use single input near a change. |
-| 任务 / Quest | J, V | `quests`, `track` | J 打开任务，F5 是活动。V 可能关闭已有轨迹。V toggles guidance and may open a quest clock. |
+| 任务 / Quest | J, V | `quests`, `track` | J 打开任务，F5 是活动。找路线先用 [watch.route](route.md)，调时另判。Use the route check before V. A timed step may open the clock. |
 | 地图、返回、背包 / Map, back, inventory | M, Esc, B | `map`, `backmenu`, `pack` | Esc 每次一层。Leave one layer at a time. |
 | 移动 / Move | W A S D | `forward 600`, `left 250`, `back 300`, `right 250` | 先对准可走路线。Face the walkable route first. Durations are in ms. |
 | 冲刺 / Sprint | W + Shift | `sprint 800` | 只在直路。Keep a stopping margin at ledges and turns. |

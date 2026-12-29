@@ -7,6 +7,8 @@ export function createCheckpoints({
   const period = 10_000, reviewMargin = 3_000;
   let due = now(), stopped = false, busy = false, pending = null;
   let fresh = false, generation = 0, immediate = true, wake = null;
+  const guided = new Set();
+  let routeReviewed = false;
   const delay = () => Math.max(0, due - now());
 
   // A release can arrive while the observer is waiting for its next tick.
@@ -66,6 +68,7 @@ export function createCheckpoints({
           continue;
         }
         fresh = valid && nextMs >= reviewMargin;
+        routeReviewed = false;
         const state = pending ? 'pending' : fresh ? 'review' : 'recheck';
         return { state, lateMs, skippedTicks, nextMs, refreshed };
       }
@@ -77,8 +80,12 @@ export function createCheckpoints({
     }
   }
 
-  function consumeReview() {
+  function requireReview() {
     if (stopped || busy || pending || !fresh || !delay()) throw Error('Fresh view required');
+  }
+
+  function consumeReview() {
+    requireReview();
     fresh = false;
   }
 
@@ -97,6 +104,37 @@ export function createCheckpoints({
   function beginCombat() {
     if (arguments.length) throw Error('Combat count is determined locally');
     return register(null);
+  }
+
+  // The caller classifies the last reviewed frame. Only "track" registers a
+  // controller call. Other decisions leave the frame usable for a non-V action.
+  function route({stage, scene, trail, prompt, stalled = 0} = {}) {
+    requireReview();
+    if (routeReviewed) throw Error('Route already reviewed on this frame');
+    routeReviewed = true;
+    const key = typeof stage === 'string' ? stage.trim().replace(/\s+/g, ' ') : '';
+    if (!key || /\d\s*(?:米|m\b)/i.test(key)) return {decision: 'verify-quest'};
+    if (scene === 'journal-off' || scene === 'journal-on') {
+      // Independent evidence in J, never inferred from missing breadcrumbs.
+      if (scene === 'journal-on') guided.add(key);
+      else guided.delete(key);
+      return {decision: 'recheck'};
+    }
+    if (trail === 'visible') guided.add(key);
+    if (scene === 'clock' || scene === 'interaction' || scene === 'search') {
+      return {decision: scene};
+    }
+    if (scene !== 'travel') return {decision: 'recheck'};
+    if (!Number.isInteger(stalled) || stalled < 0 || stalled >= 2) {
+      return {decision: 'verify-quest'};
+    }
+    if (trail === 'visible') return {decision: 'follow'};
+    if (trail !== 'absent' || guided.has(key) || prompt !== true) {
+      return {decision: 'inspect'};
+    }
+    const ticket = register(1);
+    guided.add(key);
+    return {decision: 'track', ticket};
   }
 
   function matches(receipt) {
@@ -131,5 +169,5 @@ export function createCheckpoints({
 
   // For a cutscene or confirmed auto-travel, discard this frame's permission
   // to register an action. This neither releases keys nor decides the scene.
-  return { check, observeOnly: consumeReview, begin, beginCombat, finish, stop };
+  return { check, observeOnly: consumeReview, route, begin, beginCombat, finish, stop };
 }
