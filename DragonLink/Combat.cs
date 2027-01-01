@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Threading;
 
-// Local, finite, single-target basic attacks. No aim, movement, skills or retries.
+// Local, finite, single-target attacks. Optional E and Q opener. No aim or movement.
 // All coordinates are client-relative, normalized to the 1600x900 HUD layout.
 internal sealed class Combat
 {
@@ -13,6 +13,13 @@ internal sealed class Combat
     const int EntryY=175, TrackedY=158, LossWindow=150;
     internal static readonly List<Step> Tap=Step.Parse(Encoding.UTF8.GetBytes(
         "{\"steps\":[{\"button\":\"left\",\"ms\":60}]}"));
+
+    static readonly List<Step> Skill=Step.Parse(Encoding.UTF8.GetBytes(
+        "{\"steps\":[{\"keys\":[\"E\"],\"ms\":70}]}"));
+    static readonly List<Step> Burst=Step.Parse(Encoding.UTF8.GetBytes(
+        "{\"steps\":[{\"keys\":[\"Q\"],\"ms\":70}]}"));
+    const string ComboPolicy="eq-normal-v1";
+    const int AfterE=710, AfterQ=660, EffectGap=800;
 
     // Exercise the actual compiled weights, including preprocessing, on two
     // synthetic crops. No window, device discovery, or command execution.
@@ -30,20 +37,22 @@ internal sealed class Combat
             image[p+2]=(byte)(text ? 244 : line ? 239 : 44);
         }
         int bar=net.Score(image,16,16,7.5f,7.5f,16,16,PatchNet.Bar);
-        if(net.ParameterCount!=76130 || bg>=MinBarScore || bar<MinBarScore)
+        if(net.ParameterCount!=151586 || bg>=MinBarScore || bar<MinBarScore)
             throw new InvalidOperationException("COMBAT_MODEL_SELFTEST_FAILED");
         return new {model=PatchNet.CombatModel,parameters=net.ParameterCount,reason="synthetic_only",
             cnn_evaluations=2,background_score_pct=bg,bar_score_pct=bar,decisions=0};
     }
 
-    public static object Preview()
+    public static object Preview(bool combo=false)
     {
         return new {model=PatchNet.CombatModel,reason="offline_preview", duration_ms=Duration, interval_ms=Period,
             cnn_evaluations=0,cnn_frames=0,
             max_taps=TapLimit, min_gap_ms=Gap, max_frame_ms=MaxAge, min_hp_pct=55,
             min_bar_score_pct=MinBarScore, acquire_ms=Acquire, loss_window_ms=LossWindow,
             entry_y_min=EntryY, tracked_y_min=TrackedY,
-            step=Tap[0].Preview(1)};
+            policy=combo ? ComboPolicy : "normal", sequence=combo ? "E Q left*6" : "left*8",
+            after_e_ms=combo?AfterE:0, after_q_ms=combo?AfterQ:0, effect_gap_ms=combo?EffectGap:0,
+            step=(combo ? Skill : Tap)[0].Preview(1)};
     }
 
     readonly Func<long> now;
@@ -173,13 +182,13 @@ internal sealed class Combat
 
     // A null session is a read-only observation. Continue collecting diagnostics
     // after a veto, but the shadow policy never rearms within the same call.
-    public object Run(Session session)
+    public object Run(Session session,bool combo=false)
     {
         int offset=session==null ? 0 : session.Submitted;
         if(session!=null && (session.Pending || session.Completed!=offset))
             throw new InvalidOperationException("COMBAT_RELEASE_UNCERTAIN");
         start=now();
-        long due=start;
+        long due=start, effectUntil=-1, lossDeadline=-1;
         while(now()-start<Duration-Reserve) {
             guard();
             long delay=due-now();
@@ -211,9 +220,12 @@ internal sealed class Combat
                 if(beforeLoss==null && missing) {
                     beforeLoss=previous;
                     lossStarted=captured;
+                    // A damage number can cover a bar after E or Q. Observe only,
+                    // never send from prediction, and do not renew the deadline.
+                    lossDeadline=Math.Max(lossStarted+LossWindow,effectUntil);
                 }
                 if(beforeLoss!=null) {
-                    if(now()-lossStarted>=LossWindow) block=weak?"bar_uncertain":"no_bar";
+                    if(now()>=lossDeadline) block=weak?"bar_uncertain":"no_bar";
                     else if(missing) {
                         sameTarget=0;
                         previous=beforeLoss;
@@ -241,19 +253,23 @@ internal sealed class Combat
             if(firstDecision<0) firstDecision=now()-start;
             Record("eligible");
             long decision=now();
+            var step=combo && taps==0 ? Skill : combo && taps==1 ? Burst : Tap;
+            string action=step==Skill ? "E" : step==Burst ? "Q" : "left";
             if(session!=null) {
                 try {
-                    session.Execute(Tap,true,RefreshBeforeSend,CheckDeadline);
+                    session.Execute(step,true,RefreshBeforeSend,CheckDeadline);
                 } catch(Veto) { Record(reason); break; }
                 if(session.Pending || session.Released!=true ||
                    session.Submitted!=offset+taps+1 || session.Completed!=offset+taps+1)
                     throw new InvalidOperationException("COMBAT_RELEASE_UNCERTAIN");
             }
             taps++;
-            events.Add(new {ms=decision-start,state=session==null?"would_tap":"released",
+            events.Add(new {ms=decision-start,state=session==null?"would_tap":"released",action=action,
                             plan_to_down_ms=session==null?(long?)null:session.LastDownMs,
                             cycle_ms=now()-decision,hp=last.hp_pct});
-            nextTap=now()+Gap+(session==null ? Tap[0].Ms : 0);
+            long up=now()+(session==null ? step[0].Ms : 0);
+            effectUntil=step==Tap ? -1 : up+EffectGap;
+            nextTap=up+(step==Skill?AfterE:step==Burst?AfterQ:Gap);
             sameTarget=0;
             if(taps>=TapLimit) {
                 reason="tap_limit";
@@ -264,7 +280,7 @@ internal sealed class Combat
         guard();
         times.Sort();
         return new {model=PatchNet.CombatModel,reason=reason, shadow=session==null, elapsed_ms=now()-start,
-            cnn_evaluations=evaluations, cnn_frames=evaluatedFrames,
+            policy=combo ? ComboPolicy : "normal", cnn_evaluations=evaluations, cnn_frames=evaluatedFrames,
             samples=times.Count, hud_frames=visible, healthy_frames=healthy,
             bar_frames=barFrames, min_hp_pct=lowest, changed_frames=changes,
             frame_p95_ms=times.Count==0 ? -1 : times[(times.Count*95-1)/100],
@@ -274,13 +290,13 @@ internal sealed class Combat
             states=counts, last=last, events=events};
     }
 
-    public static object Observe(IntPtr window,Action check,Session session)
+    public static object Observe(IntPtr window,Action check,Session session,bool combo=false)
     {
         using(var source=new ClientCapture(window,check)) {
             var reader=new HudReader(source.Width,source.Height);
             var timer=Stopwatch.StartNew();
             var loop=new Combat(()=>timer.ElapsedMilliseconds,()=>reader.Read(source.Grab()),check,Thread.Sleep);
-            return loop.Run(session);
+            return loop.Run(session,combo);
         }
     }
 }

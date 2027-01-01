@@ -18,9 +18,9 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 
 ### 本地战斗测试
 
-1. 先查 `combat-observation` 和[战斗说明](references/controls.md#combat)。`preview combat` 不读屏、不连板。核对 `vision.model`。新版 `hud-combat-cnn-v2` 只经过离线训练，旧模型的实战结果不能代替校准。剧情和路线各用自己的模型。
+1. 先查 `combat-observation` 和[战斗说明](references/controls.md#combat)。在 DragonLink 目录运行 `.\Watch.ps1 -SelfTest`，核对公开版 `hud-combat-cnn-green7-synthetic` 和 151,586 个参数。该模型仅用合成数据训练，未包含私人权重。用 `preview combat` 或 `preview combo` 核对策略。预演不做推理，剧情和路线各用自己的模型。
 2. 玩家同意测试后，用 `watch` 在无怪处和一只普通小怪近处分别只读校准。要求游戏在前台、16:9 默认界面、四人队伍。对照血量、槽位、血条位置和评分，无怪时不得有候选或模拟攻击。模型、角色、队伍或显示设置变化后重新校准。`cnn_evaluations` 统计模型实际评分次数，一帧可有零次或多次评分。
-3. 玩家明确授权实战、校准相符且已确认单个目标在攻击范围内，才用 `watch.beginCombat()` 登记一次 `run combat`。每轮最多 4 秒、8 次左键普攻。短时复用串口也要逐轮核对画面和授权，不预排动作。目标暂失时暂停攻击，只有在同一轮重新确认后才可继续。不得自行移动追击、切人或放技能。
+3. 玩家明确授权实战、校准相符且最新画面确认单个目标在攻击范围内，才用 `const ticket = watch.beginCombat()` 登记一次调用。默认 `run combat` 最多 8 次左键普攻。只有玩家明确同意使用技能且已核对角色、冷却和能量时，才可单独选用一次 `run combo`，依次尝试 E、Q、最多 6 次普攻。两种模式每轮都限 4 秒，可能提前停止。目标暂失时等同一目标重新确认，不追击、不切人、不预排下一轮。
 4. 用 `watch.finish(ticket, receipt)` 核对回执。要求实际决策、提交、完成数相等。正数必须确认松键，零次不补发。立即查看新画面，用伤害或血量变化验证命中，用经验或掉落等证据验证击杀。短血条漏检不能算击杀。多条血条、血量危险、换人、画面不清、失焦、接手或回执异常时停手，不能自动续轮。
 
 ## English instructions
@@ -34,9 +34,9 @@ Follow the player's language. 采用玩家当前使用的语言。 [中文操作
 
 ### Local combat test
 
-1. Look up `combat-observation` and the [combat guide](references/controls.md#combat). Inspect `vision.model` with `preview combat` without accessing the screen or board. The new `hud-combat-cnn-v2` was trained offline and needs its own calibration. Dialogue and trail detection use separate models.
+1. Look up `combat-observation` and the [combat guide](references/controls.md#combat). Run `.\Watch.ps1 -SelfTest` in DragonLink and verify the public `hud-combat-cnn-green7-synthetic` model and 151,586 parameters. Training used only synthetic data. The release excludes private weights. Inspect the policy with `preview combat` or `preview combo`. Previews skip inference. Dialogue and trail detection use separate models.
 2. With permission to test, run `watch` read-only in a quiet area and then near one regular enemy. Require the foreground game, default 16:9 HUD and a party of four. Verify HP, slot, bar position and scores. Expect zero candidates and simulated taps in the quiet scene. Recalibrate after model, character, party or display changes. `cnn_evaluations` counts actual model evaluations. A frame can have zero or several.
-3. Require explicit live authorization, successful calibration and one confirmed target in range. Register a single `run combat` using `watch.beginCombat()`. Each burst allows up to four seconds and eight normal attacks. Even on a reused port, review the scene and authorization for every burst. Never queue another action. Suspend attacks during a brief loss and require fresh confirmation in the same burst to resume. No pursuit, character switching or skills during this test.
+3. Require explicit live authorization, successful calibration and a fresh view of one target in range. Register one call with `const ticket = watch.beginCombat()`. The default `run combat` allows up to eight normal attacks. Only with explicit permission to spend skills and after checking character, cooldowns and energy, choose a single `run combo` to attempt E, Q and up to six normal attacks in order. Both modes have a four-second limit and can stop early. Suspend attacks until the same target is confirmed again. Never pursue, switch characters or queue another burst.
 4. Use `watch.finish(ticket, receipt)` and check matching live decisions, submissions and completions. Confirm release for positive counts. Never replay zero inputs. Inspect a fresh frame for damage or a drop in HP. Confirm defeat separately with evidence such as experience or loot. A short bar can go undetected while the enemy is still alive. Stop on multiple bars, unsafe HP, a switch, a poor view, lost focus, takeover or a bad receipt. Never start another burst automatically.
 
 ## 场景索引 · Scene index

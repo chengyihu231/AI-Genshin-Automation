@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 if ($SelfTest) {
     $report = & "$PSScriptRoot\DragonLink.exe" combat-selftest | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $report.ok -ne $true -or $report.mode -ne 'combat-selftest' -or
-        $report.vision.model -ne 'hud-combat-cnn-v2' -or $report.vision.cnn_evaluations -ne 2 -or
+        $report.vision.model -ne 'hud-combat-cnn-green7-synthetic' -or $report.vision.parameters -ne 151586 -or $report.vision.cnn_evaluations -ne 2 -or
         $report.submitted -ne 0) { throw 'Offline model check failed' }
     $report | ConvertTo-Json -Depth 4
     return

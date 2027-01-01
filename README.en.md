@@ -76,7 +76,7 @@ Before live input, verify permission, the current scene, an idle board and `game
 
 ## 4. Field notes and limits
 
-[Jan 1, 2027 · A Hydro Slime and a missed short health bar](docs/field-notes/2027-01-01.md)
+[Jan 1, 2027 · One defeat with E, short bars and skill effects](docs/field-notes/2027-01-01.md)
 
 [Dec 29 · When to tap V on the way to the bathhouse](docs/field-notes/2026-12-29.md) · [Route decision interface](skills/genshin-dragon/references/route.md)
 
@@ -84,7 +84,8 @@ Before live input, verify permission, the current scene, an idle board and `game
 
 - The catalog includes 42 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
 - If motion continues after release, check `control-handoff` and `auto-rail`. Only treat travel as scripted if the track and successive views explain it. Near platform gaps or fire, use `hazard-recovery` to check a safe exit.
-- In the v1 trial a Hydro Slime fell to about two thirds HP after six normal attack inputs. The next check missed the shorter bar. The model did not defeat the enemy on its own. Recalibrate the new `hud-combat-cnn-v2` combat model. Check the version with `preview combat` and observe read-only with `watch`.
+- The public build, `hud-combat-cnn-green7-synthetic`, uses synthetic crops only. Check the version with `preview combat` and calibrate read-only with `watch`. Normal attacks remain the default. Use `preview combo` to inspect the optional [E, Q and normal attacks](DragonLink/Combat.md) without sending inputs.
+- After assistant positioning, the personal build defeated one Hilichurl with E. The complete sequence has only passed simulation. The public build still needs its own live trial.
 - [Checkpoints](skills/genshin-dragon/references/checkpoints.md) keep a ten-second schedule and request a new view after release. Missing a full period requires a comparison view and a fresh read before registering another action. Use `observeOnly()` to discard the current review during a cutscene. See the [offline demo](examples/observe.mjs). This cannot eliminate session delays. Nothing runs after the session ends.
 - The public pairing flow and launch configuration have been tested offline. End-to-end operation on another physical setup is still unverified. Stop on focus loss, an unknown UI or an uncertain receipt.
 - Use only where authorized and check the applicable game and platform rules. Automation may put an account at risk. This independent project includes no game client, assets, accounts or protection bypass.

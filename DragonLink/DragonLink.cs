@@ -421,14 +421,14 @@ static class DragonLink
                     result["neutral_hid"]=true;
                 }
                 else if(mode=="status") result["state"]="IDLE";
-                else if(mode=="combat-run" || mode=="story-run") {
+                else if(mode=="combat-run" || mode=="combo-run" || mode=="story-run") {
                     result["board_setup_ms"]=setup.ElapsedMilliseconds;
                     check();
                     if(setup.ElapsedMilliseconds>3500)
                         throw new TimeoutException(mode=="story-run"?"STORY_STARTUP_DELAY":"COMBAT_STARTUP_DELAY");
                     result["vision"]=mode=="story-run"
                         ? Story.Observe(visionGame.Window,check,session)
-                        : Combat.Observe(visionGame.Window,check,session);
+                        : Combat.Observe(visionGame.Window,check,session,mode=="combo-run");
                 }
                 else session.Execute(steps,mode=="run");
             } finally {
@@ -449,17 +449,17 @@ static class DragonLink
             result["vision"]=Combat.SelfTest();
             return;
         }
-        if(mode=="combat-preview" || mode=="story-preview") {
+        if(mode=="combat-preview" || mode=="combo-preview" || mode=="story-preview") {
             result["mode"]="preview";
-            result["vision"]=mode=="story-preview"?Story.Preview():Combat.Preview();
+            result["vision"]=mode=="story-preview"?Story.Preview():Combat.Preview(mode=="combo-preview");
             return;
         }
-        bool vision=mode=="watch" || mode=="route" || mode=="combat-run" || mode=="combat-session" ||
+        bool vision=mode=="watch" || mode=="route" || mode=="combat-run" || mode=="combo-run" || mode=="combat-session" ||
                     mode=="story-watch" || mode=="story-run";
         if(vision) ClientCapture.EnableDpiAwareness();
         if(!vision && !new[]{"open","preview","plan","status","probe","run","stop","bind"}.Contains(mode))
-            throw new ArgumentException("Usage: DragonLink.exe open|preview|plan|status|probe|run|stop|bind|watch|route|combat-preview|combat-run|combat-session|story-preview|story-watch|story-run");
-        result["mode"]=(mode=="combat-run" || mode=="story-run")?"run":mode;
+            throw new ArgumentException("Usage: DragonLink.exe open|preview|plan|status|probe|run|stop|bind|watch|route|combat-preview|combat-run|combat-session|combo-preview|combo-run|story-preview|story-watch|story-run");
+        result["mode"]=(mode=="combat-run" || mode=="combo-run" || mode=="story-run")?"run":mode;
         if(mode=="open") { GameLauncher.Open(result); return; }
         var steps=new List<Step>();
         if(mode=="preview" || mode=="plan" || mode=="run") {
@@ -494,6 +494,8 @@ static class DragonLink
                                     result["vision"]=Story.Observe(game.Window,game.Check,null);
                                 else if(mode=="story-run")
                                     Board(mode,steps,game.Check,null,null,game);
+                                else if(mode=="combo-run")
+                                    Board(mode,steps,delegate { game.Check(); game.CheckCombatPointer(); },game.CheckCombatPointer,null,game);
                                 else if(mode=="combat-run" || mode=="combat-session")
                                     Board(mode,steps,game.Check,game.CheckCombatPointer,null,game);
                                 else Board(mode,steps,game.Check,game.CheckPointer,game.CheckAim);

@@ -217,8 +217,8 @@ static class CombatTests
         Tracking();
         var verify=new JavaScriptSerializer();
         var report=verify.Deserialize<Dictionary<string,object>>(verify.Serialize(Combat.SelfTest()));
-        Must((int)report["cnn_evaluations"]==2 && (int)report["decisions"]==0 &&
-             (string)report["model"]=="hud-combat-cnn-v2","offline smoke test");
+        Must((int)report["parameters"]==151586 && (int)report["cnn_evaluations"]==2 && (int)report["decisions"]==0 &&
+             (string)report["model"]=="hud-combat-cnn-green7-synthetic","offline smoke test");
         var r=new Rig();
         Must(r.Run()=="tap_limit" && r.actions==8 && r.time<4000,"bounded run");
         Must(Combat.Period==25 && r.firstTarget==0 && r.firstDecision==28 && r.confirm==28 &&

@@ -47,7 +47,7 @@ def translate(args):
     if not args:
         raise ValueError("Expected a game action")
     action, rest = args[0], args[1:]
-    if action in ("combat", "story") and not rest and mode in ("preview", "run"):
+    if action in ("combat", "combo", "story") and not rest and mode in ("preview", "run"):
         return [mode, action]
     if action == "turn":
         if len(rest) != 1 or not rest[0].isascii() or not rest[0].removeprefix("-").isdecimal():

@@ -35,7 +35,7 @@ python -B .\DragonLink\python\dragon.py preview key F
 | `plan` | 板端解析整批，主机逐步比对预期报告 | 不发 HID。先用它核对新动作，即使协议版本号相同 |
 | `probe` | 在两个 HID 接口上进行约 550 毫秒全零自检 | `neutral_hid=true` 和 `released=true`。不按键、不移动 |
 | `open` | 启动已配置的游戏，或复用已有进程。不访问板子 | `game_running=true` 仅说明进程存在，`reused` 表示是否复用。等加载完成后再核对前台 |
-| `run` | 校验游戏前台，先预演整批，再逐步提交 | 按下文检查每项回执，最后观察游戏画面 |
+| `run` | 校验游戏前台。固定批次先整批预检，视觉模式逐步决策、预检和提交 | 按下文检查每项回执，最后观察游戏画面 |
 | `stop` | 通知正在执行的批次停止，无运行批次时联系板子停止 | `released=true` 或 `stopped_before_input=true`。后者表示急停发生在提交动作之前 |
 
 按 [安装说明](../README.md) 安装固件并绑定后，可在仓库根目录做无按键检查。下面的 `plan` 需要真实设备。
@@ -81,6 +81,7 @@ except dragon.DragonError as exc:
 | `dragon.watch()` | 只读观察，报告中包含模拟判断和候选血条统计 |
 | `dragon.route()` | 只读取得路线回执。把完整结果传入 `watch.route` 的 `observation`，并独立核对画面 |
 | `dragon.combat(mode="preview")` | 默认离线预演。只有指定 `mode="run"` 才允许本轮按观察结果发出 0–8 次普攻 |
+| `dragon.combo(mode="preview")` | 独立连招，默认离线预演。明确授权使用技能后，`mode="run"` 按顺序尝试 E、Q 和最多 6 次普攻 |
 | `dragon.combat_session()` | 启动交互式逐行会话，阻塞至结束。逐条输出 JSON，正常关闭时函数返回 0 |
 | `dragon.story_watch()` | 只读校准剧情，模拟按键数见 `vision.decisions` |
 | `dragon.story(mode="preview")` | 默认离线预演。明确指定 `mode="run"` 才允许单轮 0–8 次 F，最多 8 秒 |
@@ -90,7 +91,11 @@ except dragon.DragonError as exc:
 
 ### 视觉命令与串口复用
 
-在控制器中，`preview combat`、`run combat` 分别调用主机的 `combat-preview`、`combat-run`。`preview story`、`run story` 对应 `story-preview`、`story-run`。省略模式时这两种动作都只预演。`watch`、`route`、`story-watch` 和 `combat-session` 是同名独立命令，不能装进固定批次。
+控制器的 `preview combat`、`run combat` 分别调用主机的 `combat-preview`、`combat-run`。`combo` 和 `story` 遵循同样的命名规则。三种动作省略模式时均只预演，仅支持 `preview` 或 `run`。`watch`、`route`、`story-watch` 和 `combat-session` 是同名独立命令，不能装进固定批次。
+
+**独立连招**　先运行 `python -B $ctl preview combo`，核对 `vision.model="hud-combat-cnn-green7-synthetic"` 和 `vision.policy="eq-normal-v1"`。公开版仅用合成样本训练。按[校准步骤](Combat.md)确认前台、居中光标、近身单目标及技能授权后，才可用 `run combo`。它不加入 `combat-session`，已有会话须先关闭并核对 `CLOSED`。
+
+本地规则每轮最多 4 秒、8 次输入。E、Q 各按 70 毫秒，松开后分别至少等 710、660 毫秒。左键按 60 毫秒，松开后至少等 300 毫秒。每次预检后再看一帧，丢失目标时停火。技能特效短暂遮挡时只观察，重新确认才能继续。实战回执中 `vision.events` 内标为 `released` 的动作必须按 `E Q left×6` 从头依次出现，可提前结束。技能可用性与命中结果需另看游戏画面。
 
 使用 `combat-session` 时，调用方要保持标准输入和输出畅通。每次收到 `mode="combat-ready"`，从当前回执取一次性令牌。逐行发送 `status <token>`、`watch <token>` 或获得授权的 `run combat <token>`，等待对应 `request` 的回执。会话内的 `watch` 复查串口但不发 HID。独立 `watch` 无需硬件。核对本轮回执及新画面后才可请求下一轮。禁止预排命令、重用令牌或自动续打。请求不再需要时发送 `close`，等待 `state="CLOSED"`。30 秒空闲、总时长 120 秒或 10 次请求后停止接收新请求。独立 `stop` 和 F12 在等待期间仍然有效。
 

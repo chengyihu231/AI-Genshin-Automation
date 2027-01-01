@@ -3,11 +3,11 @@ from train import np, data, patches, write, Path
 import argparse
 import time
 
-FILTERS, UNITS = 24, 64
+FILTERS, UNITS = 24, 128
 SHAPES = [(FILTERS,27),(FILTERS,),(UNITS,49*FILTERS),(UNITS,),(2,UNITS),(2,)]
 
 
-def field(n, seed, stress=False):
+def field(n, seed, stress=False, green_fraction=0):
     """Crops around an actual red fill, with a possible dark track to its right.
 
     Patches represent silhouettes and label strokes only. Hard negatives include
@@ -53,6 +53,12 @@ def field(n, seed, stress=False):
         stroke = bound & ((np.abs(np.sin(gx*u(1.11,2.02)+gy*.18))<.58) | (rnd < .16))
     mark = (positive | (k==9) | (k==12) | (k==13) | (k==15)) & stroke
     paint(mark,u(176,249)[...,None]+color(-13,10))
+    # Apply the same color distribution to true bars and distractors.
+    # An independent stream leaves the geometry and background unchanged.
+    if green_fraction:
+        tint = np.random.default_rng(seed + 71999)
+        green = tint.uniform([75, 190, 38], [154, 254, 137], (n,1,1,3)).astype('f')
+        paint(mark & (tint.random((n,1,1)) < green_fraction), green)
     # Light flecks, warm stones, thick marks, off-axis streaks, broken lines.
     paint(((k==8)|(k==10)) & (rnd<.015) & (yy<-2),color(174,248))
     paint((k==11) & (np.abs(yy)<u(2.8,6.8)), red)
@@ -104,7 +110,7 @@ def corpus():
     for i in range(10):
         x,y = data(3000,8100+i)
         batches.append((x,(y==1).astype(int)))
-        batches.append(field(6000,9200+i)[:2])
+        batches.append(field(6000,9200+i,green_fraction=.35)[:2])
         batches.append(raster(1500,7350+i))
     return tuple(np.concatenate(a) for a in zip(*batches))
 

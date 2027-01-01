@@ -21,6 +21,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Combat test compilation failed' }
     & $tests
     if ($LASTEXITCODE -ne 0) { throw 'Combat tests failed' }
+    & $compiler /nologo /codepage:65001 /main:TestCombo /r:System.Web.Extensions.dll /r:System.Runtime.Serialization.dll /r:System.Xml.Linq.dll "/out:$tests" @vision "$PSScriptRoot\Session.cs" "$PSScriptRoot\Step.cs" "$PSScriptRoot\tests\TestCombo.cs"
+    if ($LASTEXITCODE -ne 0) { throw 'Combo test compilation failed' }
+    & $tests
+    if ($LASTEXITCODE -ne 0) { throw 'Combo tests failed' }
     . "$PSScriptRoot\StoryBuild.ps1"
     foreach ($storyTest in 'StoryOcrTests','StoryLoopTests','StoryTests') {
         & $compiler /nologo /optimize+ /codepage:65001 "/main:$storyTest" /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Runtime.Serialization.dll /r:System.Xml.Linq.dll "/out:$tests" @ocrRefs @vision @storyFiles "$PSScriptRoot\Session.cs" "$PSScriptRoot\Step.cs" "$PSScriptRoot\tests\$storyTest.cs"

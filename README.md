@@ -76,7 +76,7 @@ $env:GENSHIN_GAME_DIR = Read-Host '请输入本机游戏目录的完整路径'
 
 ## 4. 现场经验与边界
 
-[2027 年 1 月 1 日 · 水史莱姆实战与短血条漏检](docs/field-notes/2027-01-01.md)
+[2027 年 1 月 1 日 · 一次 E 击败、短血条漏检与技能遮挡](docs/field-notes/2027-01-01.md)
 
 [12 月 29 日 · 去秋沙钱汤，何时按 V 找路线](docs/field-notes/2026-12-29.md) · [路线判断接口](skills/genshin-dragon/references/route.md)
 
@@ -84,7 +84,8 @@ $env:GENSHIN_GAME_DIR = Read-Host '请输入本机游戏目录的完整路径'
 
 - 现有 42 条双语技巧。查 [中文库](skills/genshin-dragon/references/techniques.json)、[英文库](skills/genshin-dragon/references/techniques.en.json) 或 [学习接口](skills/genshin-dragon/references/learning.md)。按本机设置重新核对键位和灵敏度。
 - 松键后角色仍在走，先查 `control-handoff` 和 `auto-rail`。只有轨道和连续画面都能解释运动时才按自动行驶处理。平台落差和火源附近查 `hazard-recovery`，优先确认退路。
-- v1 实战中，六次普攻输入后水史莱姆的血量降至约三分之二。下一轮漏检短血条，未完成独立击杀。新版战斗模型 `hud-combat-cnn-v2` 仍需重新校准。先用 `preview combat` 核对版本，再用 `watch` 只读检查。
+- 公开版 `hud-combat-cnn-green7-synthetic` 只用合成图块训练。先用 `preview combat` 核对版本，再用 `watch` 只读校准。默认战斗只用普攻。可用 `preview combo` 预演可选的 [E、Q 和普攻](DragonLink/Combat.md)，预演不发键。
+- 本机个人版在助手走位后用 E 击败了一只丘丘人。完整连招仅通过模拟测试，公开版需要独立实测。
 - [检查工具](skills/genshin-dragon/references/checkpoints.md) 维护十秒节奏，回执后再观察。漏过整周期后，首帧只供对照，必须重新读屏才能登记下一步。过场可用 `observeOnly()` 放弃当前帧的操作机会。[离线演示](examples/observe.mjs)可复现这一过程。工具无法消除会话停顿，结束后不会在后台运行。
 - 公开版的首次绑定和可配置启动已做离线测试，尚未在另一台实体电脑上完整验证。遇到失焦、未知界面或回执异常时停手核对。
 - 仅在获准环境使用，自行核对游戏与平台规则。使用自动化可能带来账号风险。本项目与游戏方无隶属关系，不含游戏客户端、素材、账号或绕过保护的功能。

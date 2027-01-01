@@ -37,9 +37,38 @@ python -B scripts/controller.py preview dialogue 3
 
 ## 战斗观察 · Combat vision
 
-先读 [Combat.md](../../../DragonLink/Combat.md)。单独安装技能时，在 `DRAGONLINK_HOME` 指定的目录打开该文件。`preview combat` 不读屏，`watch` 仅观察。先验证无怪时不误报、有怪时识别与画面相符，再考虑已授权的近身单目标 `run combat`。用 `beginCombat()` 登记，核对决策数、提交数和完成数一致。零次应为 `released=null`，有提交应为 `released=true`。每轮后重新看画面，不自动重试。
+先读 [Combat.md](../../../DragonLink/Combat.md)。独立安装时在 `DRAGONLINK_HOME` 下查阅。公开版 `hud-combat-cnn-green7-synthetic` 使用 24 个卷积通道、128 个隐藏单元和 151,586 个参数。训练只用合成图块，未发布私人示范或私人权重。本机仍需单独校准。
 
-For a separate skill installation, read Combat.md under `DRAGONLINK_HOME`. Preview is offline. Calibrate with read-only watch in a quiet area and near one enemy. Only then consider an authorized basic attack burst within reach. Use a combat ticket and match decisions to submitted and completed counts. Require `released=null` for zero taps and `released=true` otherwise. Inspect a fresh view afterwards and never automatically repeat a burst.
+For a standalone installation, read [Combat.md](../../../DragonLink/Combat.md) under `DRAGONLINK_HOME`. The public `hud-combat-cnn-green7-synthetic` model has 24 convolution channels, 128 hidden units and 151,586 parameters. It was trained exclusively on synthetic patches. Private demonstrations and private weights are excluded. Calibrate locally before use.
+
+### 离线核对 · Offline checks
+
+编译后从仓库内的技能目录运行。以下命令不读屏、不连板。Run from the in-repository skill directory after building. These commands access neither the screen nor the board.
+
+```powershell
+& ..\..\DragonLink\Watch.ps1 -SelfTest
+python -B scripts/controller.py preview combat
+python -B scripts/controller.py preview combo
+```
+
+自检会用编译进程序的权重给背景和血条各打一次分。核对 `vision.model`、`vision.parameters=151586`、`vision.cnn_evaluations=2` 和 `submitted=0`。两个预演只展示策略，评分和提交都应为零。
+
+The self-test scores a background and a bar using the compiled weights. Verify `vision.model`, `vision.parameters=151586`, `vision.cnn_evaluations=2` and `submitted=0`. Both previews describe the policy with zero evaluations and zero submissions.
+
+### 单轮测试 · One authorized burst
+
+| 单选 / Choose one | `vision.policy` | 输入上限 / Input limit |
+| --- | --- | --- |
+| `run combat` | `normal` | 默认只用左键，最多 8 次。Default, up to eight left clicks. |
+| `run combo` | `eq-normal-v1` | 明确授权使用技能后单独运行一次，E → Q → 最多 6 次左键。One opt-in call with permission to use skills, E → Q → up to six left clicks. |
+
+1. 获准后用 `python -B scripts/controller.py watch` 只读校准。无怪时应无候选和模拟攻击，近处单怪时核对血量、槽位和目标血条。`watch` 无需登记。预演和只读观察都不能证明能量或技能已就绪。
+2. 仅在已授权实战且 [watch.check](checkpoints.md) 返回最新 `review`，确认一个目标在攻击范围内时，登记 `const ticket = watch.beginCombat()`。选连招前另查队员、冷却和能量。通过 `python -B scripts/controller.py` 加表内一组参数，只执行一次。每轮最多 4 秒，短时丢失血条只观察，无法重新确认就停。不会根据剩余次数补发。
+3. 进程成功且取得完整回执后调用 `watch.finish(ticket, receipt)`。核对 `vision.shadow=false`、`vision.decisions = submitted = completed`（0–8）、零次 `released=null`，有提交 `released=true`。连招的 `vision.events` 中 `state=released` 的动作须从 E 开始按表中顺序排列，可提前结束。立即复看画面确认伤害或击杀。回执不全、失焦、接手、血量危险或多目标时停止，不自动重试。
+
+1. With permission, run `python -B scripts/controller.py watch` for read-only calibration. Expect no candidates or simulated attacks in an empty scene. Check HP, active slot and bar against one nearby enemy. This command needs no ticket. Neither previews nor observation confirm energy or cooldowns.
+2. Require live authorization and a fresh `review` from [watch.check](checkpoints.md) showing one target in range. Check the character, cooldowns and energy before opting into a combo. Register `const ticket = watch.beginCombat()` and append one row's arguments to `python -B scripts/controller.py` for a single call. Each burst lasts at most four seconds. A brief missing bar pauses input until reconfirmation. Never fill in unused attacks.
+3. On successful exit with a complete receipt, call `watch.finish(ticket, receipt)`. Verify `vision.shadow=false`, `vision.decisions = submitted = completed` (0–8) and `released=null` for zero inputs or `released=true` otherwise. For a combo, the `state=released` actions in `vision.events` must match the sequence from its start, even if cut short. Inspect a fresh frame for damage or defeat. Stop on an incomplete receipt, focus loss, takeover, unsafe HP or multiple targets. Never retry automatically.
 
 ## 键位示例 · Sample bindings
 

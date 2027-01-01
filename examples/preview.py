@@ -31,6 +31,13 @@ def main():
             raise RuntimeError("Unexpected T report")
         print(json.dumps({"example": name, "steps": receipt["steps"], "submitted": 0}))
 
+    # Read the policy without dispatching a fixed input sequence. 仅读取策略，零提交。
+    combo = dragon.combo()
+    if combo["submitted"] != 0 or combo["vision"]["policy"] != "eq-normal-v1":
+        raise RuntimeError("Unexpected combo policy")
+    print(json.dumps({"example": "combo", "model": combo["vision"]["model"],
+                      "sequence": combo["vision"]["sequence"], "submitted": 0}))
+
 
 if __name__ == "__main__":
     main()

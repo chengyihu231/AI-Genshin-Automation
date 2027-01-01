@@ -1036,6 +1036,26 @@
         "status": "tested",
         "evidence": "Earlier read-only tests showed no false detections in 77 quiet frames and a first simulated decision at 68 ms near a Cryo Slime. On Jan 1, 2027, the player handled the first enemy and switched to slot four. Against a separate level 86 Hydro Slime, v1 issued two normal attacks and then one, with damage unconfirmed. After the jump tracking fix, Sandrone issued six attacks in one burst. The enemy's HP fell from full to about two thirds. The next round missed the shorter bar and submitted zero actions. No independent defeat was confirmed."
       }
+    },
+    {
+      "date": "2027-01-01",
+      "rev": 3,
+      "skill": {
+        "id": "combat-observation",
+        "topic": "Combat",
+        "title": "Verify detection, skill receipts, damage and defeat separately",
+        "when": "The player authorized a trial. The game is focused with a standard 16:9 HUD, a party of four and a safe exit. Check the model version and active character.",
+        "steps": [
+          "Check HP, slot and frame changes in a quiet area using read-only observation. Require zero candidate frames, simulated attacks and submissions. Then verify one nearby bar, its location and score in read-only mode.",
+          "With separate live permission, default to one normal attack burst. Use the skill sequence only on explicit request. Preview the policy, register a single combat ticket and let the local loop check each input.",
+          "The sequence attempts E, Q and up to six left taps. Keep inputs released during visual effects and resume only after confirming the same target again. End on a missing HUD, a failed final check or a defeated enemy.",
+          "Record serial setup and reuse, capture time, first decision and button-down receipt separately. Match decisions, submissions, completions and individual releases. Never replay a zero count."
+        ],
+        "verify": "Check damage numbers or HP on the same target, then experience or drops for defeat. Record player assistance, assistant positioning and local inputs separately. A lost bar, simulated tap or receipt alone cannot establish a kill.",
+        "stop": "Stop on a false detection, an ambiguous or off-center target, unsafe HP, frozen frames, lost focus, player takeover or an uncertain receipt. Recalibrate after model, character, party or display changes.",
+        "status": "tested",
+        "evidence": "On Jan 1, 2027 the personal Green7 detector identified a level 94 Hilichurl. The local loop released E only. Sustained damage yielded 20 Character EXP and 43 Mora. The assistant positioned and switched characters. Post-effect recovery and the complete sequence have only been simulated. Calibrate the public synthetic build independently."
+      }
     }
   ]
 }

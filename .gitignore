@@ -23,6 +23,10 @@ build/
 .vscode/
 .idea/
 # Private captures and session files
+training-private/
+*.dat
+*.npy
+*.npz
 *.png
 *.jpg
 *.mp4

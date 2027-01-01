@@ -192,7 +192,12 @@ def _validate_vision(result, command, mode):
             or not vision["reason"].strip()
             or (command.startswith("story-") and not _valid_story(result, mode, vision))
             or (not command.startswith("story-") and vision.get("model") == "story-cnn-v1")
-            or (command in ('combat-run', 'combat-preview', 'watch') and vision.get("model") != "hud-combat-cnn-v2")
+            or (command in ('combat-run', 'combat-preview', 'combo-run', 'combo-preview', 'watch') and vision.get("model") != "hud-combat-cnn-green7-synthetic")
+            or (command.startswith("combo-") and vision.get("policy") != "eq-normal-v1")
+            or (command == "combo-run" and (not isinstance(vision.get("events"), list)
+                or any(not isinstance(e, dict) for e in vision["events"])
+                or [e.get("action") for e in vision["events"] if e.get("state") == "released"]
+                != (["E", "Q"] + ["left"] * 6)[:count]))
             or (mode == "run" and (vision.get("shadow") is not False
                 or type(vision.get("decisions")) is not int or vision["decisions"] != count))
             or (mode in ("watch", "route") and vision.get("shadow") is not True)
@@ -279,6 +284,13 @@ def story(*, mode="preview"):
     return _vision("story-" + mode, mode)
 
 
+def combo(*, mode="preview"):
+    """Opt in to one E, Q, normal sequence, rechecking the target before each input."""
+    if mode not in ("preview", "run"):
+        raise ValueError("combo supports preview or run only")
+    return _vision("combo-" + mode, mode)
+
+
 def combat(*, mode="preview"):
     """Preview offline by default. Explicit run allows up to eight guarded attacks."""
     if mode not in ("preview", "run"):
@@ -363,9 +375,12 @@ def _cli(argv):
     travel.add_argument("--sprint", action="store_true")
     commands.add_parser("batch").add_argument("file", help="UTF-8 JSON file, or - for stdin")
     commands.add_parser("combat", help="Offline preview or explicit run only")
+    commands.add_parser("combo", help="One local E Q and normal attack cycle")
     commands.add_parser("story", help="Offline preview or explicit run only")
     args = vars(parser.parse_args(argv))
     action = args.pop("action")
+    if action == "combo":
+        return combo(mode=mode)
     if action == "combat":
         return combat(mode=mode)
     if action == "story":

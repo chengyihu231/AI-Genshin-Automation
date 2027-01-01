@@ -17,11 +17,29 @@ spec.loader.exec_module(dragon)
 
 
 class TestSdk(unittest.TestCase):
+    def test_combo_sequence_and_model(self):
+        for n in range(9):
+            events = [dict(state="released", action=k) for k in (["E","Q"]+["left"]*6)[:n]]
+            vision = dict(model="hud-combat-cnn-green7-synthetic", policy="eq-normal-v1",
+                          reason="time_limit", decisions=n, shadow=False, events=events)
+            row = dict(ok=True, mode="run", submitted=n, completed=n,
+                       released=True if n else None, vision=vision)
+            with patch.object(dragon, "_host", return_value=row) as host:
+                self.assertEqual(dragon.combo(mode="run"), row)
+                host.assert_called_once_with("combo-run")
+                for bad in (dict(model="hud-combat-cnn-v2"), dict(policy="normal"),
+                            dict(events=None), dict(events=[None]), dict(events=events+[dict(state="released",action="Q")])):
+                    host.return_value = dict(row, vision=dict(vision, **bad))
+                    with self.assertRaises(dragon.DragonError):
+                        dragon.combo(mode="run")
+        with self.assertRaises(ValueError):
+            dragon.combo(mode="plan")
+
     def test_warm_channel_requires_ordered_receipts(self):
         base = dict(ok=True, board="RP2040", request=1)
         prompt = dict(base, mode="combat-ready", token="f"*32)
         live = dict(base, mode="run", connection_reused=True, submitted=2, completed=2,
-                    released=True, vision=dict(model="hud-combat-cnn-v2", reason="time_limit",
+                    released=True, vision=dict(model="hud-combat-cnn-green7-synthetic", reason="time_limit",
                                                decisions=2, shadow=False))
         self.assertEqual(dragon._check_channel(prompt, 1, True), "ready")
         self.assertEqual(dragon._check_channel(live, 1, False), "receipt")
@@ -178,7 +196,7 @@ class TestSdk(unittest.TestCase):
                 (["run", "combat"], "combat-run", "run", 8)):
             receipt = dict(ok=True, mode=mode, submitted=count, completed=count,
                            released=True if count else None,
-                           vision={"model": "hud-combat-cnn-v2",
+                           vision={"model": "hud-combat-cnn-green7-synthetic",
                                    "reason": "offline_preview" if mode=="preview" else "time_limit",
                                    "decisions": count, "shadow": mode=="watch"})
             self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
@@ -225,13 +243,13 @@ class TestSdk(unittest.TestCase):
                        vision=dict(model="story-cnn-v1", reason="offline_preview"))
         cases = [
             (["run", "combat"], base), (["run", "dialogue", "1"], base),
-            (["run", "story"], dict(base, vision=dict(run, model="hud-combat-cnn-v2"))),
+            (["run", "story"], dict(base, vision=dict(run, model="hud-combat-cnn-green7-synthetic"))),
             (["story-watch"], dict(observe, submitted=1, completed=1, released=True)),
             (["run", "story"], dict(base, released=False)),
             (["run", "story"], dict(base, submitted=0, completed=0, released=None)),
             (["run", "story"], dict(base, submitted=9, completed=9, vision=dict(run, decisions=9))),
             (["story"], dict(preview, board="unexpected")), (["story"], dict(preview, port="unexpected")),
-            (["story"], dict(preview, vision=dict(preview["vision"], model="hud-combat-cnn-v2"))),
+            (["story"], dict(preview, vision=dict(preview["vision"], model="hud-combat-cnn-green7-synthetic"))),
             (["story-watch"], dict(observe, board="unexpected")),
             (["story-watch"], dict(observe, port="unexpected")),
             (["story-watch"], dict(observe, vision=run)), (["run", "story"], dict(base, vision=watch))
@@ -302,7 +320,7 @@ class TestSdk(unittest.TestCase):
 
     def test_vision_unknown_results_never_replayed(self):
         base = dict(ok=True, mode="run", submitted=1, completed=1, released=True,
-                    vision={"model": "hud-combat-cnn-v2", "reason": "time_limit", "shadow": False, "decisions": 1})
+                    vision={"model": "hud-combat-cnn-green7-synthetic", "reason": "time_limit", "shadow": False, "decisions": 1})
         for change in ({"submitted": True}, {"completed": 1.0}, {"completed": 0},
                        {"submitted": 9, "completed": 9}, {"submitted": -1, "completed": -1},
                        {"mode": "watch"}, {"released": False}, {"released": 1},

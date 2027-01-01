@@ -36,10 +36,10 @@ def verify(exe,p,name,x,y,group=None):
     if error>1 or not np.isfinite(ref).all():
         raise ValueError('C# and Python differ')
     stats = [metrics(y==1,s) for s in scores.T]
-    print(name,len(y),'max_delta',error,'v1',stats[0],'v2',stats[1])
+    print(name,len(y),'max_delta',error,'v1',stats[0],'green7-synthetic',stats[1])
     if group is not None:
         subset = group<5
-        print('short positive',int(subset.sum()),'accepted v1/v2',(scores[subset]>=70).sum(0))
+        print('short positive',int(subset.sum()),'accepted v1/green7-synthetic',(scores[subset]>=70).sum(0))
     if stats[1]['precision']<.96 or stats[1]['recall']<.9:
         raise ValueError('Synthetic accuracy below release floor')
 
@@ -55,4 +55,5 @@ if __name__=='__main__':
                        cwd=ROOT,check=True)
         verify(exe,weights,'prior generator',*data(4500,8792,True))
         verify(exe,weights,'field stress',*field(12000,63005,True))
+        verify(exe,weights,'green glyphs',*field(6000,83201,True,green_fraction=1))
         verify(exe,weights,'raster',*raster(6000,71562))

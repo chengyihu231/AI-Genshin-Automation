@@ -10,13 +10,23 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Checkpoint tests failed' }
     & "$PSScriptRoot\DragonLink\Test.ps1" -Python $Python
     & "$PSScriptRoot\DragonLink\Build.ps1"
+    & "$PSScriptRoot\DragonLink\Watch.ps1" -SelfTest
     & $Python -B -X utf8 "$PSScriptRoot\examples\preview.py"
     if ($LASTEXITCODE -ne 0) { throw 'SDK preview failed' }
     $raw = & $Python -B -X utf8 "$PSScriptRoot\skills\genshin-dragon\scripts\controller.py" preview combat
     if ($LASTEXITCODE -ne 0) { throw 'Combat preview failed' }
     $combat = $raw | ConvertFrom-Json
-    if ($combat.vision.reason -ne 'offline_preview' -or $combat.vision.max_taps -ne 8 -or $combat.submitted -ne 0 -or $combat.vision.step.buttons -ne 1) {
+    if ($combat.vision.reason -ne 'offline_preview' -or $combat.vision.max_taps -ne 8 -or $combat.submitted -ne 0 -or $combat.vision.step.buttons -ne 1 -or $combat.vision.policy -ne 'normal') {
         throw 'Unexpected combat preview'
+    }
+    $raw = & $Python -B -X utf8 "$PSScriptRoot\skills\genshin-dragon\scripts\controller.py" preview combo
+    if ($LASTEXITCODE -ne 0) { throw 'Combo preview failed' }
+    $combo = $raw | ConvertFrom-Json
+    if ($combo.ok -ne $true -or $combo.submitted -ne 0 -or $combo.vision.reason -ne 'offline_preview' -or
+        $combo.vision.policy -ne 'eq-normal-v1' -or $combo.vision.model -ne 'hud-combat-cnn-green7-synthetic' -or
+        $combo.vision.sequence -ne 'E Q left*6' -or $combo.vision.step.keyboard_hex -ne '0000080000000000' -or
+        $combo.vision.effect_gap_ms -ne 800 -or $combo.vision.cnn_evaluations -ne 0) {
+        throw 'Unexpected combo preview'
     }
     $reports = @{ interact = '0000090000000000'; grapple = '0000170000000000'; track = '0000190000000000' }
     foreach ($action in $reports.Keys) {

@@ -35,7 +35,7 @@ All three entry points should produce the same one-step preview. Check for `ok=t
 | `plan` | The host compares each expected report with the board's interpretation of the batch | No HID. Check new actions even if the reported protocol version matches |
 | `probe` | Test both HID interfaces with zero reports for about 550 ms | `neutral_hid=true` and `released=true`. No key press or movement |
 | `open` | Start the configured game or reuse the existing process, without accessing the board | `game_running=true` only indicates a running process. `reused` indicates reuse. Wait for loading and check focus |
-| `run` | Verify the game is in front, plan the entire batch, then submit one step at a time | Validate the receipt as described below and observe the game |
+| `run` | Require foreground focus. Preflight fixed batches together. In vision modes decide, plan and submit each input separately | Validate the receipt as described below and observe the game |
 | `stop` | Signal the active batch to stop. Contact the board directly if there is no active batch | Look for `released=true` or `stopped_before_input=true`. The latter means cancellation preceded submission |
 
 Once the firmware is installed and the board is paired as described in the [setup guide](../README.md), use these checks without pressing keys. The `plan` command here requires hardware.
@@ -81,6 +81,7 @@ except dragon.DragonError as exc:
 | `dragon.watch()` | Read-only observation with simulated decisions and candidate bar counts |
 | `dragon.route()` | Read-only trail report. Pass the full receipt as `observation` to `watch.route` and review the screen independently |
 | `dragon.combat(mode="preview")` | Defaults to offline preview. Explicit `mode="run"` permits 0–8 basic attacks based on fresh observations |
+| `dragon.combo(mode="preview")` | Defaults to offline preview. With explicit permission to use skills, `mode="run"` attempts E, Q and up to six normal attacks in sequence |
 | `dragon.combat_session()` | Blocking, attached session. Prints one JSON object per line and returns 0 on normal closure |
 | `dragon.story_watch()` | Read-only story calibration. `vision.decisions` counts simulated taps |
 | `dragon.story(mode="preview")` | Defaults to offline preview. Explicit `mode="run"` permits 0–8 taps of F within eight seconds |
@@ -90,7 +91,11 @@ Wrap individual step dictionaries in a list, for example `dragon.execute([dragon
 
 ### Vision commands and serial reuse
 
-Controller commands `preview combat` and `run combat` map to `combat-preview` and `combat-run` on the host. Likewise, `preview story` and `run story` map to `story-preview` and `story-run`. Both actions default to preview. The standalone commands `watch`, `route`, `story-watch` and `combat-session` have the same names in both interfaces. Keep them outside fixed batches.
+Controller commands `preview combat` and `run combat` map to `combat-preview` and `combat-run` on the host. The same pattern applies to `combo` and `story`. All three default to preview and accept only `preview` or `run`. The standalone commands `watch`, `route`, `story-watch` and `combat-session` have the same names in both interfaces. Keep them outside fixed batches.
+
+**Standalone combo**　Run `python -B $ctl preview combo` and verify `vision.model="hud-combat-cnn-green7-synthetic"` and `vision.policy="eq-normal-v1"`. Public weights use synthetic training data only. [Calibrate](Combat.md), verify foreground focus, a centered cursor and a single target within reach, then obtain permission for skills before `run combo`. The attached `combat-session` does not support combo. Close any existing session and verify `CLOSED` first.
+
+The local rule permits up to 8 inputs over 4 seconds. E and Q last 70 ms each, followed by minimum waits of 710 and 660 ms after release respectively. Left taps last 60 ms with at least 300 ms after release. Each plan requires another valid frame before input. A missing bar pauses attacks, including during skill effects. Resume only on reconfirmation. In `vision.events`, actions with state `released` must match a prefix of `E Q left×6`. Confirm skill readiness and hits separately on screen.
 
 For `combat-session`, keep stdin and stdout open. Each `mode="combat-ready"` message gives a single-use token. Send one line containing `status <token>`, `watch <token>` or an authorized `run combat <token>`. Wait for the matching `request` receipt. In-session watch rechecks the port without sending HID input. Standalone watch needs no board. Verify the result and a new screen before requesting another burst. Never queue commands, reuse tokens or loop attacks automatically. Send `close` when finished and check for `state="CLOSED"`. The session stops accepting requests after 30 seconds of inactivity, 120 seconds total or 10 requests. An independent `stop` or F12 can interrupt the wait.
 

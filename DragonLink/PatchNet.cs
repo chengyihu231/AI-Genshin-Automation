@@ -5,7 +5,7 @@ using System;
 internal sealed class PatchNet
 {
     internal const string Model = "hud-trail-cnn-v1";
-    internal const string CombatModel = "hud-combat-cnn-v2";
+    internal const string CombatModel = "hud-combat-cnn-green7-synthetic";
     internal const int Bar = 1, Gold = 2;
     readonly float[] rgb = new float[768], features, hidden, scores;
     readonly int[] columns = new int[16];
