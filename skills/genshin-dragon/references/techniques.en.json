@@ -1016,6 +1016,26 @@
         "status": "tested",
         "evidence": "V revealed a route when leaving the castle. In Inazuma the trail was already visible after teleporting. Stairs and a bridge led from 83 m to about 30 m without V, then the door prompt confirmed bathhouse entry. Toggle-off was taught. The new repeat guard was tested offline only."
       }
+    },
+    {
+      "date": "2027-01-01",
+      "rev": 2,
+      "skill": {
+        "id": "combat-observation",
+        "topic": "Combat",
+        "title": "Verify bar detection, attack receipts, damage and defeat separately",
+        "when": "The player authorized a local vision test. The foreground game shows the default 16:9 HUD and a party of four. A safe exit is available and no other interaction is active.",
+        "steps": [
+          "Observe a quiet area read-only. Check the active slot, HP and valid frames. Visible scene motion should yield frame changes. Require zero frames with candidate bars, zero simulated attacks and zero submissions.",
+          "Observe one nearby enemy read-only. Check the bar count, position and score. Stop on two bars. Keep inputs released while the player clears an enemy or switches characters. Confirm handoff and recalibrate for the active character.",
+          "With separate permission for live play and the same target still in range, try one burst of normal attacks. Record serial setup, capture and analysis, first decision and time to the board's button-down receipt separately. Note whether the connection was reused.",
+          "Match decisions, submissions and completions. Confirm release for positive counts, then check that target's HP and damage. Never replay a zero count. If the enemy is still visible but a short bar is missed, stop and withdraw to safety before investigating."
+        ],
+        "verify": "Read-only mode submits no actions. A live receipt confirms device execution. Verify damage on screen. To confirm defeat, check that the same enemy disappears and look for experience or drops. Attribute player assistance separately. A missing bar alone proves nothing about defeat.",
+        "stop": "Stop for false detections in an empty scene, an off-center or ambiguous target, stale frames, unsafe HP, a character switch, player takeover, lost focus or uncertain receipts. Recalibrate after changes to the model, active character, party or display.",
+        "status": "tested",
+        "evidence": "Earlier read-only tests showed no false detections in 77 quiet frames and a first simulated decision at 68 ms near a Cryo Slime. On Jan 1, 2027, the player handled the first enemy and switched to slot four. Against a separate level 86 Hydro Slime, v1 issued two normal attacks and then one, with damage unconfirmed. After the jump tracking fix, Sandrone issued six attacks in one burst. The enemy's HP fell from full to about two thirds. The next round missed the shorter bar and submitted zero actions. No independent defeat was confirmed."
+      }
     }
   ]
 }

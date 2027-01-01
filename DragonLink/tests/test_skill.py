@@ -43,6 +43,10 @@ class TestSkill(unittest.TestCase):
             self.assertEqual(translate(["plan","slot",slot]), ["plan","key",slot])
 
     def test_watch_and_bounded_combat(self):
+        self.assertEqual(translate(["combat-session"]), ["combat-session"])
+        for cmd in (["run","combat-session"], ["combat-session","run"], ["combat-session","attack"]):
+            with self.assertRaises(ValueError):
+                translate(cmd)
         self.assertEqual(translate(["watch"]), ["watch"])
         self.assertEqual(translate(["combat"]), ["preview", "combat"])
         for mode in ("preview", "run"):
@@ -50,6 +54,25 @@ class TestSkill(unittest.TestCase):
         for args in (["plan", "combat"], ["run", "combat", "8"], ["combat", "run"],
                      ["combat-run"], ["watch", "run"], ["watch", "attack"],
                      ["preview", "watch"], ["plan", "watch"], ["run", "watch"]):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                translate(args)
+
+    def test_route_is_observation_only(self):
+        self.assertEqual(translate(["route"]), ["route"])
+        self.assertEqual(translate(["track"]), ["preview", "key", "V"])
+        for args in (["route", "run"], ["route", "track"], ["route", "V"],
+                     ["preview", "route"], ["plan", "route"], ["run", "route"]):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                translate(args)
+
+    def test_story_is_bounded_with_explicit_run_only(self):
+        self.assertEqual(translate(["story"]), ["preview", "story"])
+        self.assertEqual(translate(["preview", "story"]), ["preview", "story"])
+        self.assertEqual(translate(["run", "story"]), ["run", "story"])
+        self.assertEqual(translate(["story-watch"]), ["story-watch"])
+        for args in (["run", "story-watch"], ["plan", "story-watch"], ["preview", "story-watch"],
+                     ["plan", "story"], ["story", "run"], ["story-watch", "F"], ["run", "story", "9"],
+                     ["story-run"], ["story-preview"], ["story", "watch"]):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 translate(args)
 

@@ -2,7 +2,7 @@
 
 [中文](API.md) · [Project and setup](../README.md)
 
-[Experimental local combat vision](Combat.md) adds three standalone controller commands. Use `preview combat` offline, `watch` for foreground read-only calibration and `run combat` for an explicitly authorized short burst. Host equivalents are `combat-preview`, `watch` and `combat-run`. Live counts depend on observations and require a separate receipt check.
+Local vision supports [combat](Combat.md), [golden trails](Vision.md) and [Simplified Chinese dialogue](Story.md). Start with read-only observation. Use a live combat or story segment only after explicit authorization and a review of the current screen.
 
 DragonLink runs locally on Windows. Python submits a finite set of steps to the C# host, which talks to the Pico over USB serial. The board sends USB HID keyboard and mouse reports over the same cable, then acknowledges progress over serial. There is no network service. The board cannot see the screen, monitor a separate keyboard or verify an in-game result.
 
@@ -27,6 +27,9 @@ All three entry points should produce the same one-step preview. Check for `ok=t
 | --- | --- | --- |
 | `preview` | The host validates requests and computes reports offline | Inspect `steps`. No serial access |
 | `watch` | Observe the foreground game without opening a serial port | Expect `vision.shadow=true` and `submitted=0`. Check the [calibration criteria](Combat.md) |
+| `route` | Check three trail frames without opening a port | `vision.trail` can be `visible`, `unclear` or `absent`. A missing trail alone never authorizes V |
+| `story-watch` | Check dialogue and replies without opening a port | Compare `vision.last_kind`, `last_score` and `scene_reason` with dialogue and reply scenes separately |
+| `combat-session` | Keep the paired port open for requests from an attached process | Starting sends no input. Use a fresh token per request and check the [session receipts](Combat.md) |
 | `bind` | Host EXE only. Pair the single matching Pico and write a local `board-id.txt` after the handshake | No overwrite, no HID. See the setup instructions |
 | `status` | Connect to the paired board and check foreground state | Require `state="IDLE"`, `game_foreground=true` and a current view of the game before acting |
 | `plan` | The host compares each expected report with the board's interpretation of the batch | No HID. Check new actions even if the reported protocol version matches |
@@ -76,10 +79,20 @@ except dragon.DragonError as exc:
 | `dragon.straight(5000, sprint=True)` | Forward steps. Defaults to W. Set `sprint=True` to add Shift. Pass the list to `execute` once. |
 | `dragon.execute(steps, mode="preview")` | Choose `preview`, `plan` or `run`. Returns a receipt dictionary |
 | `dragon.watch()` | Read-only observation with simulated decisions and candidate bar counts |
+| `dragon.route()` | Read-only trail report. Pass the full receipt as `observation` to `watch.route` and review the screen independently |
 | `dragon.combat(mode="preview")` | Defaults to offline preview. Explicit `mode="run"` permits 0–8 basic attacks based on fresh observations |
+| `dragon.combat_session()` | Blocking, attached session. Prints one JSON object per line and returns 0 on normal closure |
+| `dragon.story_watch()` | Read-only story calibration. `vision.decisions` counts simulated taps |
+| `dragon.story(mode="preview")` | Defaults to offline preview. Explicit `mode="run"` permits 0–8 taps of F within eight seconds |
 | `dragon.status()`, `dragon.open_game()`, `dragon.probe()`, `dragon.stop()` | Standalone calls outside the action batch |
 
-Wrap individual step dictionaries in a list, for example `dragon.execute([dragon.wheel(-1)])`. The constructors may raise `ValueError` on invalid input. Host calls have a 20-second timeout. Failures raise `DragonError` with `response` and `returncode`. The SDK never retries automatically.
+Wrap individual step dictionaries in a list, for example `dragon.execute([dragon.wheel(-1)])`. The constructors may raise `ValueError` on invalid input. Single host calls have a 20-second timeout. Failures raise `DragonError` with `response` and `returncode`. The SDK never retries automatically.
+
+### Vision commands and serial reuse
+
+Controller commands `preview combat` and `run combat` map to `combat-preview` and `combat-run` on the host. Likewise, `preview story` and `run story` map to `story-preview` and `story-run`. Both actions default to preview. The standalone commands `watch`, `route`, `story-watch` and `combat-session` have the same names in both interfaces. Keep them outside fixed batches.
+
+For `combat-session`, keep stdin and stdout open. Each `mode="combat-ready"` message gives a single-use token. Send one line containing `status <token>`, `watch <token>` or an authorized `run combat <token>`. Wait for the matching `request` receipt. In-session watch rechecks the port without sending HID input. Standalone watch needs no board. Verify the result and a new screen before requesting another burst. Never queue commands, reuse tokens or loop attacks automatically. Send `close` when finished and check for `state="CLOSED"`. The session stops accepting requests after 30 seconds of inactivity, 120 seconds total or 10 requests. An independent `stop` or F12 can interrupt the wait.
 
 ## Command line and batches
 
@@ -124,6 +137,8 @@ An ordinary step that combines a button and movement is a drag. To click a menu 
 ## Receipts and failures
 
 **Live combat** requires `ok=true`, `mode="run"`, `vision.shadow=false`, no unconfirmed stop and `vision.decisions=submitted=completed`. Require `released=null` for zero submissions and `true` otherwise. Read-only decisions are hypothetical. See the [combat receipt guide](Combat.md).
+
+**Live story** uses the same count rules and requires `vision.dialogues + vision.replies = vision.decisions`. Stop and review a fresh screen on `handoff=true` or any unknown scene. Board receipts only establish delivery. In the skill, register each burst using `watch.beginCombat()` or `watch.beginStory()`, then pass the individual receipt to `watch.finish(ticket, receipt)`.
 
 **Fixed batches** must match the requested step count. For a two-step batch, the key fields of a successful live receipt should look like this.
 

@@ -221,6 +221,120 @@ static class GameLauncher
     }
 }
 
+// Private, inherited stdin/stdout only. No listener, detached service or replay.
+// Keep the CDC handle, but give each request a new firmware SID and counters.
+static class CombatChannel
+{
+    const int IdleMs=30000, TotalMs=120000, MaxRequests=10;
+
+    static string ReadLine()
+    {
+        var line=new StringBuilder();
+        for(;;) {
+            int c=Console.In.Read();
+            if(c<0) return null;
+            if(c=='\n') return line.ToString().TrimEnd('\r');
+            if(line.Length>=64) throw new FormatException("COMBAT_BAD_REQUEST");
+            line.Append((char)c);
+        }
+    }
+
+    // A blocking console read must not prevent cancellation while waiting.
+    internal static string Wait(Func<string> read,Action check,int timeout)
+    {
+        string line=null;
+        Exception error=null;
+        var reader=new Thread(new ThreadStart(delegate {
+            try {line=read();} catch(Exception ex) {error=ex;}
+        })) {IsBackground=true};
+        var timer=Stopwatch.StartNew();
+        reader.Start();
+        while(!reader.Join(10)) {
+            check();
+            if(timer.ElapsedMilliseconds>=timeout) return null;
+        }
+        check();
+        if(error!=null) throw error;
+        return timer.ElapsedMilliseconds>=timeout ? null:line;
+    }
+
+    internal static void Serve(IWire wire,string uid,Action check,Action pointer,
+        Func<Session,object> observe,Dictionary<string,object> output,long coldMs,
+        Func<string> read,Action<Dictionary<string,object>> emit)
+    {
+        var lifetime=Stopwatch.StartNew();
+        bool used=false;
+        long allowAfter=0;
+        for(int i=0;i<MaxRequests;i++) {
+            check();
+            int wait=(int)Math.Min(IdleMs,TotalMs-lifetime.ElapsedMilliseconds);
+            if(wait<=0) break;
+            string token=Guid.NewGuid().ToString("N");
+            var ready=new Dictionary<string,object> {
+                {"ok",true},{"mode","combat-ready"},{"request",i+1},{"token",token},
+                {"idle_ms",wait},{"cold_setup_ms",coldMs},{"board","RP2040"}
+            };
+            emit(ready);
+            string command=Wait(read,check,wait);
+            if(command==null || command=="close") break;
+            if(lifetime.ElapsedMilliseconds>=TotalMs) break;
+            bool shadow=command=="watch "+token;
+            bool status=command=="status "+token;
+            if(!shadow && !status && command!="run combat "+token)
+                throw new InvalidDataException("COMBAT_BAD_REQUEST");
+            if(!shadow && !status && lifetime.ElapsedMilliseconds<allowAfter)
+                throw new InvalidDataException("COMBAT_REVIEW_REQUIRED");
+            check();
+            var setup=Stopwatch.StartNew();
+            var session=new Session(wire,check,pointer);
+            var r=new Dictionary<string,object> {
+                {"mode",shadow?"watch":status?"status":"run"},{"request",i+1},
+                {"connection_reused",true},{"board","RP2040"},{"protocol","1.0"}
+            };
+            try {
+                session.Connect(uid);
+                r["board_setup_ms"]=setup.ElapsedMilliseconds;
+                check();
+                if(setup.ElapsedMilliseconds>350) throw new TimeoutException("COMBAT_STARTUP_DELAY");
+                if(status) r["state"]="IDLE";
+                else r["vision"]=observe(shadow?null:session);
+                if(session.Pending || session.Submitted!=session.Completed ||
+                   (session.Submitted>0 && session.Released!=true))
+                    throw new IOException("COMBAT_RELEASE_UNCERTAIN");
+            } catch {
+                output["submitted"]=session.Submitted;
+                output["completed"]=session.Completed;
+                output["released"]=session.Released;
+                if(session.Pending) output["stop_unconfirmed"]=true;
+                throw;
+            }
+            r["ok"]=true;
+            r["submitted"]=session.Submitted;
+            r["completed"]=session.Completed;
+            r["released"]=session.Released;
+            r["replies"]=session.Receipts;
+            if(session.Submitted>0) {
+                used=true;
+                output["released"]=true;
+                allowAfter=lifetime.ElapsedMilliseconds+Combat.Gap;
+            }
+            emit(r);
+        }
+        output["state"]="CLOSED";
+        output["had_input"]=used;
+    }
+
+    internal static void Run(IWire wire,string uid,Game game,Dictionary<string,object> output,long coldMs)
+    {
+        Serve(wire,uid,game.Check,game.CheckCombatPointer,
+            s=>Combat.Observe(game.Window,game.Check,s),output,coldMs,ReadLine,
+            delegate(Dictionary<string,object> r) {
+                Console.WriteLine(new JavaScriptSerializer().Serialize(r));
+                Console.Out.Flush();
+            });
+    }
+}
+
 static class DragonLink
 {
     internal static void Bind(string path,Func<string> identify)
@@ -268,7 +382,7 @@ static class DragonLink
         }
         return true;
     }
-    static void Board(string mode,List<Step> steps,Action check,Action pointer,Action<Step,bool> aim=null,Game combatGame=null)
+    static void Board(string mode,List<Step> steps,Action check,Action pointer,Action<Step,bool> aim=null,Game visionGame=null)
     {
         var setup=Stopwatch.StartNew();
         string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"board-id.txt");
@@ -296,40 +410,56 @@ static class DragonLink
                 session.Connect(uid);
                 result["board"]="RP2040";
                 result["protocol"]="1.0";
+                if(mode=="combat-session") {
+                    if(setup.ElapsedMilliseconds>3500) throw new TimeoutException("COMBAT_STARTUP_DELAY");
+                    CombatChannel.Run(wire,uid,visionGame,result,setup.ElapsedMilliseconds);
+                    return;
+                }
                 if(mode=="stop") session.Stop();
                 else if(mode=="probe") {
                     session.Probe();
                     result["neutral_hid"]=true;
                 }
                 else if(mode=="status") result["state"]="IDLE";
-                else if(mode=="combat-run") {
+                else if(mode=="combat-run" || mode=="story-run") {
                     result["board_setup_ms"]=setup.ElapsedMilliseconds;
                     check();
-                    if(setup.ElapsedMilliseconds>3500) throw new TimeoutException("COMBAT_STARTUP_DELAY");
-                    result["vision"]=Combat.Observe(combatGame.Window,check,session);
+                    if(setup.ElapsedMilliseconds>3500)
+                        throw new TimeoutException(mode=="story-run"?"STORY_STARTUP_DELAY":"COMBAT_STARTUP_DELAY");
+                    result["vision"]=mode=="story-run"
+                        ? Story.Observe(visionGame.Window,check,session)
+                        : Combat.Observe(visionGame.Window,check,session);
                 }
                 else session.Execute(steps,mode=="run");
             } finally {
-                if(session.Pending) result["stop_unconfirmed"]=true;
-                result["submitted"]=session.Submitted;
-                result["completed"]=session.Completed;
-                result["released"]=session.Released;
-                result["replies"]=session.Receipts;
+                if(mode!="combat-session") {
+                    if(session.Pending) result["stop_unconfirmed"]=true;
+                    result["submitted"]=session.Submitted;
+                    result["completed"]=session.Completed;
+                    result["released"]=session.Released;
+                    result["replies"]=session.Receipts;
+                }
             }
         }
     }
     static void Execute(string mode)
     {
-        if(mode=="combat-preview") {
-            result["mode"]="preview";
-            result["vision"]=Combat.Preview();
+        if(mode=="combat-selftest") {
+            result["mode"]=mode;
+            result["vision"]=Combat.SelfTest();
             return;
         }
-        bool vision=mode=="watch" || mode=="combat-run";
+        if(mode=="combat-preview" || mode=="story-preview") {
+            result["mode"]="preview";
+            result["vision"]=mode=="story-preview"?Story.Preview():Combat.Preview();
+            return;
+        }
+        bool vision=mode=="watch" || mode=="route" || mode=="combat-run" || mode=="combat-session" ||
+                    mode=="story-watch" || mode=="story-run";
         if(vision) ClientCapture.EnableDpiAwareness();
         if(!vision && !new[]{"open","preview","plan","status","probe","run","stop","bind"}.Contains(mode))
-            throw new ArgumentException("Usage: DragonLink.exe open|preview|plan|status|probe|run|stop|bind|watch|combat-preview|combat-run");
-        result["mode"]=mode=="combat-run"?"run":mode;
+            throw new ArgumentException("Usage: DragonLink.exe open|preview|plan|status|probe|run|stop|bind|watch|route|combat-preview|combat-run|combat-session|story-preview|story-watch|story-run");
+        result["mode"]=(mode=="combat-run" || mode=="story-run")?"run":mode;
         if(mode=="open") { GameLauncher.Open(result); return; }
         var steps=new List<Step>();
         if(mode=="preview" || mode=="plan" || mode=="run") {
@@ -358,7 +488,13 @@ static class DragonLink
                             using(var monitor=new Timer(game.Monitor,null,0,12)) {
                                 if(mode=="watch")
                                     result["vision"]=Combat.Observe(game.Window,game.Check,null);
-                                else if(mode=="combat-run")
+                                else if(mode=="route")
+                                    result["vision"]=TrailObserver.Observe(game.Window,game.Check);
+                                else if(mode=="story-watch")
+                                    result["vision"]=Story.Observe(game.Window,game.Check,null);
+                                else if(mode=="story-run")
+                                    Board(mode,steps,game.Check,null,null,game);
+                                else if(mode=="combat-run" || mode=="combat-session")
                                     Board(mode,steps,game.Check,game.CheckCombatPointer,null,game);
                                 else Board(mode,steps,game.Check,game.CheckPointer,game.CheckAim);
                             }

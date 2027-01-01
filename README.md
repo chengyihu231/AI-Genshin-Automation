@@ -1,8 +1,10 @@
 # AI自动化原神 · AI Genshin Automation
 
-[English quick start](README.en.md) · [中文 API](DragonLink/API.md) · [English API](DragonLink/API.en.md) · [双语技能](skills/genshin-dragon/SKILL.md) · [最新复盘](docs/field-notes/2026-12-29.md)
+[English quick start](README.en.md) · [中文 API](DragonLink/API.md) · [English API](DragonLink/API.en.md) · [双语技能](skills/genshin-dragon/SKILL.md) · [最新复盘](docs/field-notes/2027-01-01.md)
 
-用一块 **Raspberry Pi Pico（RP2040）**，让能看画面的助手按玩家授权操作《原神》PC 版。你可以单独查技巧、离线预演按键，也可以在自己的 Windows 电脑上调用 Python API。仓库包含技能、板端源码、Windows 主机、测试和示例。**你需要另备能观察画面和调用本地程序的助手**。可选的[本地战斗观察](DragonLink/Combat.md)按需读取前台游戏画面，先只读校准。程序不含 AI 模型或常驻服务。
+用一块 **Raspberry Pi Pico（RP2040）**，让能看画面的助手按玩家授权操作《原神》PC 版。你可以单独查技巧、离线预演按键，也可以在自己的 Windows 电脑上调用 Python API。仓库包含技能、板端源码、Windows 主机、测试和示例。**你需要另备能观察画面和调用本地程序的助手**。
+
+本地视觉模型分别辅助[战斗](DragonLink/Combat.md)、[金色路线识别](DragonLink/Vision.md)和[普通剧情](DragonLink/Story.md)。模型在电脑上运行，先只读校准，再由 RP2040 执行获准的输入。战斗会话可短时复用串口，空闲时不发键。
 
 ```mermaid
 flowchart LR
@@ -17,7 +19,7 @@ flowchart LR
 
 ## 1. 不插板也能试
 
-在仓库根目录运行。技巧查询只需 Python 3.9+，离线计时示例需要 Node.js 20+。主机编译与完整测试使用 64 位 Windows、PowerShell 和 .NET Framework 4.8 的 C# 编译器。Python 部分只用标准库。
+在仓库根目录运行。技巧查询和控制接口只需 Python 3.9+ 标准库，离线计时示例需要 Node.js 20+。主机编译与完整测试使用 64 位 Windows、PowerShell 和 .NET Framework 4.8 的 C# 编译器。剧情文字识别和对应测试还需要 Windows 简体中文 OCR。
 
 ```powershell
 git clone https://github.com/chengyihu231/AI-Genshin-Automation.git
@@ -74,13 +76,15 @@ $env:GENSHIN_GAME_DIR = Read-Host '请输入本机游戏目录的完整路径'
 
 ## 4. 现场经验与边界
 
+[2027 年 1 月 1 日 · 水史莱姆实战与短血条漏检](docs/field-notes/2027-01-01.md)
+
 [12 月 29 日 · 去秋沙钱汤，何时按 V 找路线](docs/field-notes/2026-12-29.md) · [路线判断接口](skills/genshin-dragon/references/route.md)
 
 [12 月 26 日 · 视觉实测、案件调查、玛薇卡传说任务与漏检处理](docs/field-notes/2026-12-26.md) · [12 月 25 日 · 秘密花圃、四叶印与饭店赴约](docs/field-notes/2026-12-25.md) · [12 月 21 日 · 旅馆调查](docs/field-notes/2026-12-21.md)
 
 - 现有 42 条双语技巧。查 [中文库](skills/genshin-dragon/references/techniques.json)、[英文库](skills/genshin-dragon/references/techniques.en.json) 或 [学习接口](skills/genshin-dragon/references/learning.md)。按本机设置重新核对键位和灵敏度。
 - 松键后角色仍在走，先查 `control-handoff` 和 `auto-rail`。只有轨道和连续画面都能解释运动时才按自动行驶处理。平台落差和火源附近查 `hazard-recovery`，优先确认退路。
-- 本地战斗观察已在无怪和冰史莱姆场景中校准。实战尝试因目标偏离中心而停止，没有发出攻击，尚未测到实际命中延迟。
+- v1 实战中，六次普攻输入后水史莱姆的血量降至约三分之二。下一轮漏检短血条，未完成独立击杀。新版战斗模型 `hud-combat-cnn-v2` 仍需重新校准。先用 `preview combat` 核对版本，再用 `watch` 只读检查。
 - [检查工具](skills/genshin-dragon/references/checkpoints.md) 维护十秒节奏，回执后再观察。漏过整周期后，首帧只供对照，必须重新读屏才能登记下一步。过场可用 `observeOnly()` 放弃当前帧的操作机会。[离线演示](examples/observe.mjs)可复现这一过程。工具无法消除会话停顿，结束后不会在后台运行。
 - 公开版的首次绑定和可配置启动已做离线测试，尚未在另一台实体电脑上完整验证。遇到失焦、未知界面或回执异常时停手核对。
 - 仅在获准环境使用，自行核对游戏与平台规则。使用自动化可能带来账号风险。本项目与游戏方无隶属关系，不含游戏客户端、素材、账号或绕过保护的功能。

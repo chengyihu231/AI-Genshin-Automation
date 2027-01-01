@@ -17,6 +17,39 @@ spec.loader.exec_module(dragon)
 
 
 class TestSdk(unittest.TestCase):
+    def test_warm_channel_requires_ordered_receipts(self):
+        base = dict(ok=True, board="RP2040", request=1)
+        prompt = dict(base, mode="combat-ready", token="f"*32)
+        live = dict(base, mode="run", connection_reused=True, submitted=2, completed=2,
+                    released=True, vision=dict(model="hud-combat-cnn-v2", reason="time_limit",
+                                               decisions=2, shadow=False))
+        self.assertEqual(dragon._check_channel(prompt, 1, True), "ready")
+        self.assertEqual(dragon._check_channel(live, 1, False), "receipt")
+        self.assertEqual(dragon._check_channel(dict(base, mode="combat-session", state="CLOSED"),
+                                               2, False), "closed")
+        for row, number, ready in ((prompt, 2, True), (prompt, 1, False), (live, 1, True),
+                                   (dict(prompt, token=""), 1, True), (live, 2, False),
+                                   (dict(live, released=None), 1, False),
+                                   (dict(live, completed=1), 1, False),
+                                   (dict(live, connection_reused=False), 1, False)):
+            with self.assertRaises((ValueError, dragon.DragonError)):
+                dragon._check_channel(row, number, ready)
+
+    def test_cli_combat_session_no_client_replay(self):
+        ready = dict(ok=True, mode="combat-ready", board="RP2040", request=1, token="1"*32)
+        closed = dict(ok=True, mode="combat-session", state="CLOSED")
+        with patch.object(dragon.subprocess, "Popen") as popen:
+            child = popen.return_value.__enter__.return_value
+            child.stdout = [json.dumps(row).encode() for row in (ready,closed)]
+            child.wait.return_value = 0
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                self.assertEqual(dragon.main(["combat-session"]), 0)
+            self.assertEqual([json.loads(line) for line in stream.getvalue().splitlines()], [ready,closed])
+            popen.assert_called_once()
+            child.stdin.write.assert_not_called()
+            self.host.assert_not_called()
+
     def setUp(self):
         mock_run = patch.object(dragon.subprocess, "run", autospec=True)
         self.host = mock_run.start()
@@ -145,7 +178,8 @@ class TestSdk(unittest.TestCase):
                 (["run", "combat"], "combat-run", "run", 8)):
             receipt = dict(ok=True, mode=mode, submitted=count, completed=count,
                            released=True if count else None,
-                           vision={"reason": "offline_preview" if mode=="preview" else "time_limit",
+                           vision={"model": "hud-combat-cnn-v2",
+                                   "reason": "offline_preview" if mode=="preview" else "time_limit",
                                    "decisions": count, "shadow": mode=="watch"})
             self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
             self.host.reset_mock()
@@ -158,8 +192,105 @@ class TestSdk(unittest.TestCase):
                 self.assertEqual(dragon.combat(), receipt)
                 self.assertEqual(self.host.call_args.args[0][-1], "combat-preview")
 
+    def test_story_preview_watch_and_run(self):
+        for args, command, mode, count in (
+                (["story"], "story-preview", "preview", 0),
+                (["preview", "story"], "story-preview", "preview", 0),
+                (["story-watch"], "story-watch", "story-watch", 0),
+                (["run", "story"], "story-run", "run", 0),
+                (["run", "story"], "story-run", "run", 8)):
+            vision = dict(model="story-cnn-v1", reason="offline_preview")
+            if mode != "preview":
+                vision.update(reason="handoff" if not count else "tap_limit", handoff=not count,
+                              shadow=mode=="story-watch", decisions=3 if mode=="story-watch" else count)
+            receipt = dict(ok=True, mode=mode, submitted=count, completed=count,
+                           released=True if count else None, vision=vision)
+            self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
+            self.host.reset_mock()
+            self.assertEqual(self.cli(*args), (0, receipt))
+            self.host.assert_called_once()
+            self.assertEqual(self.host.call_args.args[0], [str(dragon._EXE), command])
+            self.assertIsNone(self.host.call_args.kwargs["input"])
+            self.assertEqual(self.host.call_args.kwargs["stdin"], subprocess.DEVNULL)
+            if args == ["story"]:
+                self.assertEqual(dragon.story(), receipt)
+                self.assertEqual(self.host.call_args.args[0][-1], "story-preview")
+
+    def test_story_rejects_mismatches_and_never_retries(self):
+        run = dict(model="story-cnn-v1", reason="handoff", handoff=True, shadow=False, decisions=1)
+        watch = dict(run, shadow=True)
+        base = dict(ok=True, mode="run", submitted=1, completed=1, released=True, vision=run)
+        observe = dict(base, mode="story-watch", submitted=0, completed=0, released=None, vision=watch)
+        preview = dict(observe, mode="preview",
+                       vision=dict(model="story-cnn-v1", reason="offline_preview"))
+        cases = [
+            (["run", "combat"], base), (["run", "dialogue", "1"], base),
+            (["run", "story"], dict(base, vision=dict(run, model="hud-combat-cnn-v2"))),
+            (["story-watch"], dict(observe, submitted=1, completed=1, released=True)),
+            (["run", "story"], dict(base, released=False)),
+            (["run", "story"], dict(base, submitted=0, completed=0, released=None)),
+            (["run", "story"], dict(base, submitted=9, completed=9, vision=dict(run, decisions=9))),
+            (["story"], dict(preview, board="unexpected")), (["story"], dict(preview, port="unexpected")),
+            (["story"], dict(preview, vision=dict(preview["vision"], model="hud-combat-cnn-v2"))),
+            (["story-watch"], dict(observe, board="unexpected")),
+            (["story-watch"], dict(observe, port="unexpected")),
+            (["story-watch"], dict(observe, vision=run)), (["run", "story"], dict(base, vision=watch))
+        ]
+        for args, receipt in ((["run", "story"], base), (["story-watch"], observe)):
+            for change in (dict(decisions=-1),dict(decisions=False),dict(decisions=9),dict(decisions=None),
+                           dict(handoff=0),dict(handoff=None),dict(reason=" "),dict(reason="offline_preview"),
+                           dict(model=None),dict(shadow=None)):
+                cases.append((args, dict(receipt, vision={**receipt["vision"], **change})))
+        for args, receipt in cases:
+            with self.subTest(args=args, receipt=receipt):
+                self.host.reset_mock()
+                self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
+                self.assertEqual(self.cli(*args)[1]["error"], "incomplete_receipt")
+                self.host.assert_called_once()
+
+    def test_invalid_story_mode_never_contacts_host(self):
+        for args in (["run", "story-watch"], ["plan", "story-watch"], ["preview", "story-watch"],
+                     ["plan", "story"], ["story-watch", "run"], ["story", "run"], ["run", "story", "2"],
+                     ["story-run"], ["story-preview"], ["story", "watch"]):
+            self.assertEqual(self.cli(*args)[1]["error"], "invalid_request")
+        for mode in ("plan", "watch", "story-run", "story-watch", True, None):
+            with self.assertRaises(ValueError):
+                dragon.story(mode=mode)
+        self.host.assert_not_called()
+
+    def test_route_read_only(self):
+        for trail in ("visible", "unclear", "absent"):
+            receipt = dict(ok=True, mode="route", submitted=0, completed=0, released=None,
+                           vision=dict(shadow=True, trail=trail, reason="observed"))
+            self.host.return_value = subprocess.CompletedProcess([], 0, json.dumps(receipt).encode(), b"")
+            self.host.reset_mock()
+            self.assertEqual(self.cli("route"), (0, receipt))
+            self.host.assert_called_once()
+            self.assertEqual(self.host.call_args.args[0], [str(dragon._EXE), "route"])
+            self.assertIsNone(self.host.call_args.kwargs["input"])
+            self.assertEqual(self.host.call_args.kwargs["stdin"], subprocess.DEVNULL)
+
+    def test_route_rejects_invalid_receipts_without_retry(self):
+        view = dict(shadow=True, trail="visible", reason="observed")
+        base = dict(ok=True, mode="route", submitted=0, completed=0, released=None, vision=view)
+        for patch in (dict(mode="watch"), dict(submitted=False), dict(submitted=1, completed=1),
+                      dict(completed=1), dict(released=True), dict(stop_unconfirmed=True),
+                      dict(board="unexpected"), dict(port="unexpected"),
+                      dict(vision=dict(view, trail="track")), dict(vision=dict(view, trail=None)),
+                      dict(vision=dict(view, reason=" ")), dict(vision=dict(view, shadow=False)),
+                      dict(vision=dict(shadow=True, reason="observed"))):
+            with self.subTest(patch=patch):
+                self.host.reset_mock()
+                raw = json.dumps({**base, **patch}).encode()
+                self.host.return_value = subprocess.CompletedProcess([], 0, raw, b"")
+                with self.assertRaises(dragon.DragonError):
+                    dragon.route()
+                self.host.assert_called_once()
+
     def test_invalid_vision_mode_never_contacts_host(self):
         for args in (["run", "watch"], ["plan", "watch"], ["preview", "watch"],
+                     ["run", "route"], ["plan", "route"], ["preview", "route"],
+                     ["route", "run"], ["route", "track"], ["route", "V"],
                      ["watch", "run"], ["plan", "combat"], ["combat", "run"],
                      ["run", "combat", "8"], ["run", "combat", "--ms", "20"],
                      ["combat-run"], ["run", "combat-preview"]):
@@ -171,7 +302,7 @@ class TestSdk(unittest.TestCase):
 
     def test_vision_unknown_results_never_replayed(self):
         base = dict(ok=True, mode="run", submitted=1, completed=1, released=True,
-                    vision={"reason": "time_limit", "shadow": False, "decisions": 1})
+                    vision={"model": "hud-combat-cnn-v2", "reason": "time_limit", "shadow": False, "decisions": 1})
         for change in ({"submitted": True}, {"completed": 1.0}, {"completed": 0},
                        {"submitted": 9, "completed": 9}, {"submitted": -1, "completed": -1},
                        {"mode": "watch"}, {"released": False}, {"released": 1},

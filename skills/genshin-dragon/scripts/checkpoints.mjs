@@ -106,9 +106,14 @@ export function createCheckpoints({
     return register(null);
   }
 
+  function beginStory() {
+    if (arguments.length) throw Error('Story count is determined locally');
+    return register('story');
+  }
+
   // The caller classifies the last reviewed frame. Only "track" registers a
   // controller call. Other decisions leave the frame usable for a non-V action.
-  function route({stage, scene, trail, prompt, stalled = 0} = {}) {
+  function route({stage, scene, trail, prompt, stalled = 0, observation} = {}) {
     requireReview();
     if (routeReviewed) throw Error('Route already reviewed on this frame');
     routeReviewed = true;
@@ -128,6 +133,32 @@ export function createCheckpoints({
     if (!Number.isInteger(stalled) || stalled < 0 || stalled >= 2) {
       return {decision: 'verify-quest'};
     }
+    // Only a fresh reviewed frame plus an independent read-only route receipt.
+    // The network can suppress a V tap, never grant one on its own.
+    if (observation !== undefined) {
+      const v = observation?.vision;
+      if (observation?.mode !== 'route' || observation.ok !== true ||
+          observation.submitted !== 0 || observation.completed !== 0 || observation.released !== null ||
+          ('board' in observation) || ('port' in observation) ||
+          (observation.stop_unconfirmed ?? false) !== false || v?.model !== 'hud-trail-cnn-v1' ||
+          v.shadow !== true || v.frames !== 3 || !Number.isInteger(v.max_frame_ms) ||
+          v.max_frame_ms < 0 || v.max_frame_ms > 120 || !Number.isInteger(v.elapsed_ms) ||
+          v.elapsed_ms < v.max_frame_ms || v.elapsed_ms > 440) return {decision: 'recheck'};
+      if (v.trail === 'visible' && v.reason === 'stable_chain' && Number.isInteger(v.support) &&
+          v.support >= 4 && Number.isInteger(v.dots) && v.support <= v.dots && v.dots <= 48 &&
+          Number.isInteger(v.candidates) && v.candidates >= v.dots && v.candidates <= 96 &&
+          Number.isInteger(v.x) && v.x >= 120 && v.x <= 1432 && v.reference === '1600x900' &&
+          Number.isInteger(v.y) && v.y >= 348 && v.y <= 792 &&
+          v.direction === (v.x < 715 ? 'left' : v.x > 885 ? 'right' : 'straight')) {
+        guided.add(key);
+        return {decision: trail === 'visible' ? 'follow' : 'inspect', direction: v.direction};
+      }
+      if (v.trail !== 'absent' || v.reason !== 'no_marks' || trail !== 'absent' ||
+          v.dots !== 0 || v.support !== 0 || v.candidates !== 0 || v.direction !== null ||
+          v.x !== null || v.y !== null) {
+        return {decision: 'inspect'};
+      }
+    }
     if (trail === 'visible') return {decision: 'follow'};
     if (trail !== 'absent' || guided.has(key) || prompt !== true) {
       return {decision: 'inspect'};
@@ -140,11 +171,17 @@ export function createCheckpoints({
   function matches(receipt) {
     if (receipt?.ok !== true || receipt.mode !== 'run' ||
         (receipt.stop_unconfirmed !== undefined && receipt.stop_unconfirmed !== false)) return false;
-    if (pending.count !== null) {
+    if (typeof pending.count === 'number') {
       return receipt.vision === undefined && receipt.released === true &&
         receipt.submitted === pending.count && receipt.completed === pending.count;
     }
     const {vision, submitted, completed, released} = receipt;
+    if (pending.count === 'story') {
+      if (vision?.model !== 'story-cnn-v1' || typeof vision.handoff !== 'boolean' ||
+          !Number.isInteger(vision.dialogues) || vision.dialogues < 0 ||
+          !Number.isInteger(vision.replies) || vision.replies < 0 ||
+          vision.dialogues + vision.replies !== submitted) return false;
+    } else if (vision?.model === 'story-cnn-v1') return false;
     return vision?.shadow === false && typeof vision.reason === 'string' && !!vision.reason.trim() &&
       Number.isInteger(submitted) && submitted >= 0 && submitted <= 8 &&
       vision.decisions === submitted && completed === submitted &&
@@ -160,14 +197,15 @@ export function createCheckpoints({
       stop();
       throw Error('Unconfirmed action. Do not resend.');
     }
+    const handoff = pending.count === 'story' && receipt.vision.handoff;
     pending = null;
     ++generation;
     immediate = true;
     wake?.();
-    return stopped ? 'stopped' : 'recheck';
+    return stopped ? 'stopped' : handoff ? 'handoff' : 'recheck';
   }
 
   // For a cutscene or confirmed auto-travel, discard this frame's permission
   // to register an action. This neither releases keys nor decides the scene.
-  return { check, observeOnly: consumeReview, route, begin, beginCombat, finish, stop };
+  return { check, observeOnly: consumeReview, route, begin, beginCombat, beginStory, finish, stop };
 }

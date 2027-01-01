@@ -1,8 +1,10 @@
 # AI Genshin Automation · AI自动化原神
 
-[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2026-12-29.md)
+[中文](README.md) · [API](DragonLink/API.en.md) · [Bilingual skill](skills/genshin-dragon/SKILL.md) · [Latest field notes](docs/field-notes/2027-01-01.md)
 
-A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.** Optional [local combat vision](DragonLink/Combat.md) reads the foreground game on demand. Calibrate in read-only mode first. The project includes no AI model or resident service.
+A **Raspberry Pi Pico (RP2040)** lets a player-authorized assistant send short keyboard and mouse actions to Genshin Impact on Windows. Use the playbook alone, preview actions offline, or call the local Python API. **Bring your own assistant with authorized screen observation and local tool access.**
+
+Local models assist with [combat](DragonLink/Combat.md), [golden trails](DragonLink/Vision.md) and [routine dialogue](DragonLink/Story.md). They run on the PC. Calibrate read-only before using the RP2040 for authorized input. A short combat session can keep the serial port open without sending input while idle.
 
 ```mermaid
 flowchart LR
@@ -17,7 +19,7 @@ flowchart LR
 
 ## 1. Try it without a board
 
-Run from the repository root. Technique lookup needs Python 3.9+ with the standard library. Use Node.js 20+ for the checkpoint example. The full suite and host build target 64-bit Windows, PowerShell and the .NET Framework 4.8 C# compiler.
+Run from the repository root. Technique lookup and the controller need Python 3.9+ with the standard library. Use Node.js 20+ for the checkpoint example. The full suite and host build target 64-bit Windows, PowerShell and the .NET Framework 4.8 C# compiler. Dialogue recognition and its tests also require Windows Simplified Chinese OCR.
 
 ```powershell
 git clone https://github.com/chengyihu231/AI-Genshin-Automation.git
@@ -74,13 +76,15 @@ Before live input, verify permission, the current scene, an idle board and `game
 
 ## 4. Field notes and limits
 
+[Jan 1, 2027 · A Hydro Slime and a missed short health bar](docs/field-notes/2027-01-01.md)
+
 [Dec 29 · When to tap V on the way to the bathhouse](docs/field-notes/2026-12-29.md) · [Route decision interface](skills/genshin-dragon/references/route.md)
 
 [Dec 26 · Vision, investigations, Mavuika’s story and missed checkpoints](docs/field-notes/2026-12-26.md) · [Dec 25 · The secret garden, Four-Leaf Sigils and Hotel Debord](docs/field-notes/2026-12-25.md) · [Dec 21 · Investigating the inn](docs/field-notes/2026-12-21.md)
 
 - The catalog includes 42 techniques in [English](skills/genshin-dragon/references/techniques.en.json) and [Chinese](skills/genshin-dragon/references/techniques.json). See [local learning](skills/genshin-dragon/references/learning.md). Check bindings and sensitivity on your system.
 - If motion continues after release, check `control-handoff` and `auto-rail`. Only treat travel as scripted if the track and successive views explain it. Near platform gaps or fire, use `hazard-recovery` to check a safe exit.
-- Local combat vision was checked in a quiet scene and near a Cryo Slime. The live attempt stopped with an off-center target and sent no attacks. Time to a confirmed hit remains unmeasured.
+- In the v1 trial a Hydro Slime fell to about two thirds HP after six normal attack inputs. The next check missed the shorter bar. The model did not defeat the enemy on its own. Recalibrate the new `hud-combat-cnn-v2` combat model. Check the version with `preview combat` and observe read-only with `watch`.
 - [Checkpoints](skills/genshin-dragon/references/checkpoints.md) keep a ten-second schedule and request a new view after release. Missing a full period requires a comparison view and a fresh read before registering another action. Use `observeOnly()` to discard the current review during a cutscene. See the [offline demo](examples/observe.mjs). This cannot eliminate session delays. Nothing runs after the session ends.
 - The public pairing flow and launch configuration have been tested offline. End-to-end operation on another physical setup is still unverified. Stop on focus loss, an unknown UI or an uncertain receipt.
 - Use only where authorized and check the applicable game and platform rules. Automation may put an account at risk. This independent project includes no game client, assets, accounts or protection bypass.

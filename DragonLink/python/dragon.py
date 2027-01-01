@@ -160,9 +160,26 @@ def stop():
     return _host("stop")
 
 
+def _valid_story(result, mode, vision):
+    if vision.get("model") != "story-cnn-v1":
+        return False
+    if mode != "run" and ("board" in result or "port" in result):
+        return False
+    if mode == "preview":
+        return vision["reason"] == "offline_preview" and "decisions" not in vision
+    decisions = vision.get("decisions")
+    return (vision["reason"] != "offline_preview"
+            and type(vision.get("handoff")) is bool
+            and type(decisions) is int and 0 <= decisions <= 8
+            and vision.get("shadow") is (mode == "story-watch"))
+
+
 def _vision(command, mode):
     # Local decisions can produce zero taps. Never assume a fixed batch size.
-    result = _host(command)
+    return _validate_vision(_host(command), command, mode)
+
+
+def _validate_vision(result, command, mode):
     count = result.get("submitted")
     completed = result.get("completed")
     vision = result.get("vision")
@@ -173,18 +190,93 @@ def _vision(command, mode):
             or result.get("stop_unconfirmed", False) is not False
             or not isinstance(vision, dict) or not isinstance(vision.get("reason"), str)
             or not vision["reason"].strip()
+            or (command.startswith("story-") and not _valid_story(result, mode, vision))
+            or (not command.startswith("story-") and vision.get("model") == "story-cnn-v1")
+            or (command in ('combat-run', 'combat-preview', 'watch') and vision.get("model") != "hud-combat-cnn-v2")
             or (mode == "run" and (vision.get("shadow") is not False
                 or type(vision.get("decisions")) is not int or vision["decisions"] != count))
-            or (mode == "watch" and vision.get("shadow") is not True)
+            or (mode in ("watch", "route") and vision.get("shadow") is not True)
+            or (mode == "route" and (
+                vision.get("trail") not in ("visible", "unclear", "absent")
+                or "board" in result or "port" in result))
             or (mode == "preview" and vision["reason"] != "offline_preview")):
         raise DragonError({"ok": False, "error": "incomplete_receipt", "state": "unknown",
                            "receipt": result})
     return result
 
 
+def _check_channel(row, expected, ready):
+    if not isinstance(row, dict) or row.get("ok") is not True:
+        raise DragonError(row if isinstance(row, dict) else {"ok": False, "error": "invalid_receipt"})
+    mode = row.get("mode")
+    if mode == "combat-session" and row.get("state") == "CLOSED" and not row.get("stop_unconfirmed"):
+        return "closed"
+    if type(row.get("request")) is not int or row["request"] != expected or row.get("board") != "RP2040":
+        raise ValueError("unexpected session receipt")
+    if ready:
+        token = row.get("token")
+        if (mode != "combat-ready" or not isinstance(token, str) or len(token) != 32
+                or any(c not in "0123456789abcdef" for c in token)):
+            raise ValueError("invalid session prompt")
+        return "ready"
+    if row.get("connection_reused") is not True:
+        raise ValueError("session was not reused")
+    if mode in ("watch", "run"):
+        _validate_vision(row, "combat-run" if mode == "run" else "watch", mode)
+    elif not (mode == "status" and row.get("state") == "IDLE" and row.get("submitted") == 0
+              and row.get("completed") == 0 and row.get("released", _ABSENT) is None):
+        raise ValueError("bad session state")
+    return "receipt"
+
+
+def combat_session():
+    """Attached JSON-lines console. No automatic replies, reconnects or retries.
+
+    The host inherits the caller's stdin so it can observe EOF, loss of focus,
+    F12 and the idle deadline even when the caller never sends another line.
+    """
+    expected, ready, closed = 1, True, False
+    with subprocess.Popen([str(_EXE), "combat-session"], shell=False, stdout=subprocess.PIPE) as proc:
+        try:
+            for raw in proc.stdout:
+                if closed:
+                    raise ValueError("unexpected data after close")
+                row = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique)
+                kind = _check_channel(row, expected, ready)
+                if kind == "receipt":
+                    expected += 1
+                ready, closed = kind == "receipt", kind == "closed"
+                print(json.dumps(row, ensure_ascii=False, separators=(",", ":")), flush=True)
+        except (ValueError, OSError, KeyboardInterrupt):
+            # Ask the host to finish through its release path; never kill a hold.
+            if proc.poll() is None:
+                stop()
+            raise
+        if proc.wait() or not closed:
+            raise DragonError({"ok": False, "error": "session_ended_without_confirmation"})
+    return 0
+
+
 def watch():
     """Observe the foreground game's HUD for up to four seconds, without a board."""
     return _vision("watch", "watch")
+
+
+def route():
+    """Observe the foreground trail without opening a port, pressing V or moving."""
+    return _vision("route", "route")
+
+
+def story_watch():
+    """Inspect story decisions without a serial connection or any input."""
+    return _vision("story-watch", "story-watch")
+
+
+def story(*, mode="preview"):
+    """Preview offline, or explicitly run one bounded story segment through the board."""
+    if mode not in ("preview", "run"):
+        raise ValueError("story supports preview or run only")
+    return _vision("story-" + mode, mode)
 
 
 def combat(*, mode="preview"):
@@ -212,7 +304,7 @@ def execute(steps, *, mode="preview"):
     result = _host(mode, {"steps": normalized})
     if mode == "run":
         n = len(normalized)
-        if (result.get("mode") != "run" or result.get("released") is not True
+        if (result.get("mode") != "run" or "vision" in result or result.get("released") is not True
                 or result.get("stop_unconfirmed") or any(
                     type(result.get(k)) is not int or result[k] != n for k in ("submitted", "completed"))):
             raise DragonError({"ok": False, "error": "incomplete_receipt", "state": "unknown",
@@ -239,9 +331,13 @@ def _cli(argv):
         return stop()
     elif argv == ["watch"]:
         return watch()
+    elif argv == ["route"]:
+        return route()
+    elif argv == ["story-watch"]:
+        return story_watch()
     parser = _Parser(
         prog="dragon.py [preview|plan|run]", allow_abbrev=False,
-        description="Default preview. Standalone commands: status, open, probe, stop, watch.",
+        description="Default preview. Standalone commands: status, open, probe, stop, watch, route, story-watch.",
     )
     commands = parser.add_subparsers(dest="action", required=True)
     press = commands.add_parser("key", allow_abbrev=False)
@@ -267,10 +363,13 @@ def _cli(argv):
     travel.add_argument("--sprint", action="store_true")
     commands.add_parser("batch").add_argument("file", help="UTF-8 JSON file, or - for stdin")
     commands.add_parser("combat", help="Offline preview or explicit run only")
+    commands.add_parser("story", help="Offline preview or explicit run only")
     args = vars(parser.parse_args(argv))
     action = args.pop("action")
     if action == "combat":
         return combat(mode=mode)
+    if action == "story":
+        return story(mode=mode)
     if action == "batch":
         source = args["file"]
         raw = sys.stdin.buffer.read() if source == "-" else Path(source).read_bytes()
@@ -290,7 +389,10 @@ def _cli(argv):
 
 def main(argv=None):
     try:
-        reply = _cli(sys.argv[1:] if argv is None else list(argv))
+        args = sys.argv[1:] if argv is None else list(argv)
+        if args == ["combat-session"]:
+            return combat_session()
+        reply = _cli(args)
         code = 0
     except DragonError as exc:
         reply, code = exc.response, exc.returncode

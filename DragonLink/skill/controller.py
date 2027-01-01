@@ -39,7 +39,7 @@ WALK = {"forward": "W", "back": "S", "left": "A", "right": "D", "sprint": "W+SHI
 
 
 def translate(args):
-    if args in (["status"], ["stop"], ["probe"], ["open"], ["watch"]):
+    if args in (["status"], ["stop"], ["probe"], ["open"], ["watch"], ["route"], ["story-watch"], ["combat-session"]):
         return args
     mode = "preview"
     if args and args[0] in ("preview", "plan", "run"):
@@ -47,8 +47,8 @@ def translate(args):
     if not args:
         raise ValueError("Expected a game action")
     action, rest = args[0], args[1:]
-    if action == "combat" and not rest and mode in ("preview", "run"):
-        return [mode, "combat"]
+    if action in ("combat", "story") and not rest and mode in ("preview", "run"):
+        return [mode, action]
     if action == "turn":
         if len(rest) != 1 or not rest[0].isascii() or not rest[0].removeprefix("-").isdecimal():
             raise ValueError("Use integer degrees -90..90")

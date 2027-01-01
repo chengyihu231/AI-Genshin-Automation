@@ -2,7 +2,7 @@
 
 [English](API.en.md) · [项目与安装说明](../README.md)
 
-[本地战斗观察（实验）](Combat.md)新增三个独立入口。控制器 `preview combat` 为离线预演，`watch` 为前台只读校准，`run combat` 为显式授权的短时普攻。主机对应 `combat-preview`、`watch`、`combat-run`。实际步数由画面决定，不能用固定批次回执处理。
+视觉功能按场景分为[战斗](Combat.md)、[金色路线](Vision.md)和[简体中文剧情](Story.md)。只读命令只观察游戏。明确授权且核对当前画面后，才使用单轮战斗或普通剧情操作。
 
 程序运行在 Windows 本机。Python 把有限步数的请求交给 C# 主机，主机通过 USB 串口与 Pico 通信。板子通过同一根数据线向系统发送 USB HID 键鼠报告，再通过串口确认进度。项目不开放网络服务。板子无法读屏、监听另一把键盘或验证游戏结果。
 
@@ -27,6 +27,9 @@ python -B .\DragonLink\python\dragon.py preview key F
 | --- | --- | --- |
 | `preview` | 主机本地校验并计算报告 | 检查 `steps`，无串口访问 |
 | `watch` | 只读观察前台游戏画面，无串口访问 | `vision.shadow=true`，`submitted=0`。按[校准要求](Combat.md)核对当前场景 |
+| `route` | 只读检查三帧金色路线，无串口访问 | `vision.trail` 为 `visible`、`unclear` 或 `absent`。缺少路线不能单独决定按 V |
+| `story-watch` | 只读检查中文对白和回复，无串口访问 | 核对 `vision.last_kind`、`last_score` 和 `scene_reason`。对白与选项分开校准 |
+| `combat-session` | 交互进程持有已绑定串口，等待逐轮请求 | 启动时不发键。每个请求都要使用新令牌，按[短时常驻说明](Combat.md)检查结果 |
 | `bind` | 仅主机 EXE 支持。首次绑定唯一匹配的 Pico，握手后写本地 `board-id.txt` | 不覆盖已有绑定，不发 HID。详见安装说明 |
 | `status` | 连接已绑定的板子并检查游戏前台 | `state="IDLE"`，操作前还需 `game_foreground=true` 和最新画面 |
 | `plan` | 板端解析整批，主机逐步比对预期报告 | 不发 HID。先用它核对新动作，即使协议版本号相同 |
@@ -76,10 +79,20 @@ except dragon.DragonError as exc:
 | `dragon.straight(5000, sprint=True)` | 前进步骤列表，默认只按 W。传入 `sprint=True` 加 Shift。一次传给 `execute` |
 | `dragon.execute(steps, mode="preview")` | 模式可选 `preview`、`plan`、`run`。返回回执字典 |
 | `dragon.watch()` | 只读观察，报告中包含模拟判断和候选血条统计 |
+| `dragon.route()` | 只读取得路线回执。把完整结果传入 `watch.route` 的 `observation`，并独立核对画面 |
 | `dragon.combat(mode="preview")` | 默认离线预演。只有指定 `mode="run"` 才允许本轮按观察结果发出 0–8 次普攻 |
+| `dragon.combat_session()` | 启动交互式逐行会话，阻塞至结束。逐条输出 JSON，正常关闭时函数返回 0 |
+| `dragon.story_watch()` | 只读校准剧情，模拟按键数见 `vision.decisions` |
+| `dragon.story(mode="preview")` | 默认离线预演。明确指定 `mode="run"` 才允许单轮 0–8 次 F，最多 8 秒 |
 | `dragon.status()`、`dragon.open_game()`、`dragon.probe()`、`dragon.stop()` | 独立命令，不放入动作批次 |
 
-单步构造函数要放在列表里，例如 `dragon.execute([dragon.wheel(-1)])`。构造步骤时的参数错误也可抛出 `ValueError`。主机调用超时为 20 秒，失败抛出 `DragonError`，可查 `response` 和 `returncode`。SDK 不自动重试。
+单步构造函数要放在列表里，例如 `dragon.execute([dragon.wheel(-1)])`。构造步骤时的参数错误也可抛出 `ValueError`。单次主机调用超时为 20 秒，失败抛出 `DragonError`，可查 `response` 和 `returncode`。SDK 不自动重试。
+
+### 视觉命令与串口复用
+
+在控制器中，`preview combat`、`run combat` 分别调用主机的 `combat-preview`、`combat-run`。`preview story`、`run story` 对应 `story-preview`、`story-run`。省略模式时这两种动作都只预演。`watch`、`route`、`story-watch` 和 `combat-session` 是同名独立命令，不能装进固定批次。
+
+使用 `combat-session` 时，调用方要保持标准输入和输出畅通。每次收到 `mode="combat-ready"`，从当前回执取一次性令牌。逐行发送 `status <token>`、`watch <token>` 或获得授权的 `run combat <token>`，等待对应 `request` 的回执。会话内的 `watch` 复查串口但不发 HID。独立 `watch` 无需硬件。核对本轮回执及新画面后才可请求下一轮。禁止预排命令、重用令牌或自动续打。请求不再需要时发送 `close`，等待 `state="CLOSED"`。30 秒空闲、总时长 120 秒或 10 次请求后停止接收新请求。独立 `stop` 和 F12 在等待期间仍然有效。
 
 ## 命令行与批次
 
@@ -124,6 +137,8 @@ python -B $ctl preview dialogue 2
 ## 回执与异常
 
 **战斗观察**的实战回执需检查 `ok=true`、`mode="run"`、`vision.shadow=false`、无未确认停止，以及 `vision.decisions=submitted=completed`。零次提交时 `released=null`，有提交时须为 `true`。只读观察中的决策数是模拟值。详见[战斗回执](Combat.md)。
+
+**剧情回执**按同样的计数规则核对，另要求 `vision.dialogues + vision.replies = vision.decisions`。遇到 `handoff=true` 或未知画面，停止发键并检查最新画面。单片机的松键回执只能证明输入已执行。按技术流程分别登记 `watch.beginCombat()` 或 `watch.beginStory()`，并将单轮回执传给 `watch.finish(ticket, receipt)`。
 
 **固定批次**按请求的步数核对。假设一批有两步，成功运行回执应包含以下字段。示例只列关键部分。
 
